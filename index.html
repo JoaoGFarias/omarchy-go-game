@@ -36,54 +36,57 @@
 <script src="../three.min.js"></script>
 </head>
 <body>
-<div id="hud"><span id="turn"></span><span id="count"></span><span id="foe"></span><span id="score">0</span><span class="dim">BEST <span id="best">—</span></span></div>
+<div id="hud"><span id="turn"></span><span id="count"></span><span id="foe"></span><span id="score">0</span><span class="dim"><span data-say="best"></span> <span id="best">—</span></span></div>
 
-<div id="herald"></div>
-<div id="panel"><span id="tip"></span><button id="estimate">Who leads <b>T</b></button><button id="hint">Hint <b>H</b></button><button id="undo">Undo <b>U</b></button><button id="pass">Pass <b>E</b></button></div>
+<div id="herald" aria-hidden="true"></div>
+<div id="panel"><span id="tip"></span><button id="estimate" data-say="leads"></button><button id="hint" data-say="hint"></button><button id="undo" data-say="undo"></button><button id="pass" data-say="pass"></button></div>
 
 <div id="title" class="screen show"><div>
-  <h1>GO</h1>
-  <p>Surround more of the board than your opponent.</p>
+  <h1 data-say="title"></h1>
+  <p data-say="goal"></p>
   <div class="row" id="who"></div>
   <div class="row" id="levels"></div>
   <div class="row" id="sides"></div>
   <div class="row" id="sizes"></div>
   <p id="tally" class="dim"></p>
-  <p id="begin">Press <span class="key">Space</span> to begin</p>
-  <p id="resume" hidden><span class="key">Space</span> continues your saved game · <span class="key">N</span> starts a new one as chosen above</p>
-  <p class="dim"><span class="key">↑ ↓</span> board · <span class="key">← →</span> level · <span class="key">C</span> colour · <span class="key">?</span> controls and rules</p>
+  <button id="begin" class="plain" data-say="begin"></button>
+  <button id="resume" class="plain" data-say="resume" hidden></button>
+  <p class="dim"><span data-say="keysTitle"></span> <button id="to-options" class="plain" data-say="optionsKey"></button></p>
 </div></div>
 
 <div id="paused" class="screen"><div>
-  <h1>PAUSED</h1>
-  <p>Press <span class="key">Esc</span> to resume</p>
-  <p>Press <span class="key">R</span> or <button id="yield" data-click>Resign</button> to give up this game</p>
-  <p class="leave">Press <span class="key">Q</span> to go back to Game Vibes</p>
+  <h1 data-say="paused"></h1>
+  <p><button id="go-on" class="plain" data-say="resumeKey"></button></p>
+  <p><button id="yield" class="plain" data-say="giveUp"></button></p>
+  <p><button id="to-options-too" class="plain" data-say="optionsKey"></button></p>
+  <p class="leave"><button id="leave" class="plain" data-say="leave"></button></p>
 </div></div>
 
 <div id="over" class="screen"><div>
-  <h1 id="over-title">GAME OVER</h1>
+  <h1 id="over-title"></h1>
   <p id="over-detail"></p>
   <p id="over-best" class="key"></p>
-  <p>Press <span class="key">Space</span> to play again</p>
+  <button id="again" class="plain" data-say="again"></button>
 </div></div>
 
 <div id="help" class="screen"><div>
-  <h1>CONTROLS</h1>
+  <h1 data-say="controls"></h1>
   <table>
-    <tr><td class="key">Arrows / WASD</td><td>Move the cursor</td></tr>
-    <tr><td class="key">Space / Enter</td><td>Place a stone</td></tr>
-    <tr><td class="key">Mouse</td><td>Click a point</td></tr>
-    <tr><td class="key">E</td><td>Pass; agree to the count</td></tr>
-    <tr><td class="key">U</td><td>Take back your last move</td></tr>
-    <tr><td class="key">H</td><td>Suggest a move</td></tr>
-    <tr><td class="key">T</td><td>Show who holds what</td></tr>
-    <tr><td class="key">Esc / P</td><td>Pause, resume, back to all games</td></tr>
-    <tr><td class="key">M</td><td>Sound on or off</td></tr>
+    <tr><td class="key" data-say="arrows"></td><td data-say="kMove"></td></tr>
+    <tr><td class="key" data-say="space"></td><td data-say="kPlay"></td></tr>
+    <tr><td class="key" data-say="mouse"></td><td data-say="kMouse"></td></tr>
+    <tr><td class="key">E</td><td data-say="kPass"></td></tr>
+    <tr><td class="key">U</td><td data-say="kUndo"></td></tr>
+    <tr><td class="key">H</td><td data-say="kHint"></td></tr>
+    <tr><td class="key">T</td><td data-say="kLeads"></td></tr>
+    <tr><td class="key">I</td><td data-say="kInfo"></td></tr>
+    <tr><td class="key">Esc / P</td><td data-say="kPause"></td></tr>
+    <tr><td class="key">M</td><td data-say="kMute"></td></tr>
+    <tr><td class="key">O</td><td data-say="kOptions"></td></tr>
   </table>
-  <p class="rule">A group with no empty point beside it is taken. You may not repeat an earlier position.</p>
-  <p class="rule">When both players pass, stones and surrounded points are counted. White adds 6.5 on the small board, 7.5 on the others.</p>
-  <p class="dim">Press any key to close</p>
+  <p class="rule" data-say="rule1"></p>
+  <p class="rule" data-say="rule2"></p>
+  <p class="dim" data-say="close"></p>
 </div></div>
 
 <script type="module">
@@ -101,12 +104,203 @@ const PALETTE = themed({
   red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab', orange: '#eb927b',
 });
 const BEST_IS = 'higher';                 // 'lower' for times and move counts: then only a won round can set it
-const formatScore = value => Math.floor(value).toLocaleString();
+const formatScore = value => Math.floor(value).toLocaleString(LANG);
 const KEY_REPEAT = true;                  // true: a held move key repeats, for cursors on boards and cards
 
+const ACTIONS = {
+  left: ['ArrowLeft', 'a'], right: ['ArrowRight', 'd'], up: ['ArrowUp', 'w'], down: ['ArrowDown', 's'],
+  action: ['Space', 'Enter'], pause: ['Escape', 'p'], leave: ['q'], mute: ['m'], help: ['/', '?'], options: ['o'],
+  hint: ['h'], info: ['i'], undo: ['u'], pass: ['e'], estimate: ['t'],
+};
+const PAD = { 1: 'x', 2: 'h', 3: 'u', 8: '?' };      // what a gamepad's other buttons press
+
+// ---- Kit: what every game shares and can be tested without a page ----------------------------------
+// Languages. words: { en: { key: 'text with {gaps}' or { one, other } }, ... }. English has every key; a
+// language that lacks one falls back to it. wanted: the languages the player prefers, best first.
+function pickLanguage(words, wanted) {
+  for (const tag of wanted) {
+    const short = tag.toLowerCase().split('-')[0];
+    if (words[short]) return short;
+  }
+  return 'en';
+}
+function speaker(words, lang) {
+  const plural = new Intl.PluralRules(lang), number = new Intl.NumberFormat(lang);
+  return (key, gaps = {}) => {
+    const entry = words[lang][key] ?? words.en[key] ?? key, text = typeof entry === 'string' ? entry : entry[plural.select(gaps.n)] ?? entry.other;
+    return text.replace(/\{(\w+)\}/g, (gap, name) => typeof gaps[name] === 'number' ? number.format(gaps[name]) : gaps[name] ?? gap);
+  };
+}
+
+// Colours are '#rrggbb'. contrast: 1 for the same, 21 for black on white. readable: the colour itself, or as
+// near to it as can be read on the ground it stands on. blend: k of the way from a to b.
+const parts = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const light = hex => parts(hex).map(v => v > 10 ? ((v / 255 + 0.055) / 1.055) ** 2.4 : v / 255 / 12.92).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + 0.05) / (low + 0.05); };
+const blend = (a, b, k) => '#' + parts(a).map((v, i) => Math.round(v + (parts(b)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+function readable(color, ground, least) {
+  const [goal] = ['#000000', '#ffffff'].sort((a, b) => contrast(b, ground) - contrast(a, ground));
+  let k = 0;
+  while (contrast(blend(color, goal, k), ground) < least) k += 0.05;
+  return blend(color, goal, k);
+}
+
+// A log of what happened, kept short. It stays on this computer, and leaves out where files are.
+function logbook(clock, size) {
+  const lines = [], plain = text => text.replace(/(\w+:\/)?\/[^\s"'()]*\/([^\s"'()/#?]*)([#?][^\s"'():]*)?/g, '$2');
+  return {
+    add(level, event, data) { lines.push(`${(clock() / 1000).toFixed(1)} ${level} ${event}${data === undefined ? '' : ` ${plain(JSON.stringify(data))}`}`); if (lines.length > size) lines.shift(); },
+    lines: () => [...lines],
+  };
+}
+
+// Draws a little coarser while the computer can't keep up, and tries finer again now and then, less often
+// each time that fails. Give it the length of every frame; it answers with the share of full sharpness.
+function pacer() {
+  let share = 1, time = 0, frames = 0, late = 0, good = 0, patience = 4;
+  return dt => {
+    time += dt; frames++; if (dt > 0.022) late++;
+    if (time < 2) return share;
+    if (late * 2 > frames) { share = Math.max(0.55, share - 0.15); good = 0; patience *= 2; }
+    else if (++good === patience) { share = Math.min(1, share + 0.15); good = 0; }
+    time = frames = late = 0;
+    return share;
+  };
+}
+
+// Gathers lines for a screen reader and hands them over together, so that none cuts off the one before.
+function caller(wait) {
+  let lines = [], since = 0, last;
+  return {
+    say(text) { if (text && lines.at(-1) !== text) lines.push(text); },
+    next(dt) {
+      since += dt;
+      if (!lines.length || since < wait) return null;
+      const text = lines.map(line => /[.!?:]$/.test(line) ? line : `${line}.`).join(' ');
+      lines = []; since = 0;
+      return last = text === last ? `${text}\u00a0` : text;      // the same words twice would not be read again
+    },
+  };
+}
+
+// The keys that a gamepad's buttons and stick stand for. map: button number to key.
+function padKeys(pads, map) {
+  const keys = new Set();
+  for (const pad of pads) {
+    if (!pad) continue;
+    pad.buttons.forEach((button, i) => { if (button.pressed && map[i]) keys.add(map[i]); });
+    const [x, y] = pad.axes;
+    if (x < -0.5) keys.add('ArrowLeft');
+    if (x > 0.5) keys.add('ArrowRight');
+    if (y < -0.5) keys.add('ArrowUp');
+    if (y > 0.5) keys.add('ArrowDown');
+  }
+  return keys;
+}
+// Every word the game shows, by language.
+const WORDS = {
+  en: {
+    title: 'GO', goal: 'Surround more of the board than your opponent.', side0: 'Black', side1: 'White', solo: '1 Computer', pair: '2 Two players', twoPlayers: 'Two players', gentle: 'Gentle', even: 'Even', hard: 'Hard', goesFirst: '{who} goes first', goesSecond: '{who} goes second',
+    gentleSays: 'Plays quickly and misses a lot', evenSays: 'Reads a little before each move', hardSays: 'Takes about four seconds to read. Strongest on the small board', sharedSays: 'Take turns at the same keyboard and mouse', tally: 'Against this level: won {won}, lost {lost}', tallyDrawn: 'Against this level: won {won}, lost {lost}, drew {drew}',
+    resume: '{Space} continues your saved game · {N} starts a new one as chosen above', keysTitle: '↑ ↓ board · {← →} level · {C} colour · {?} controls and rules', giveUp: 'Press {G} to give up this game', leads: 'Who leads {T}', hint: 'Hint {H}', undo: 'Undo {U}', pass: 'Pass {E}', agree: 'Agree {E}',
+    yourTurn: 'Your move, {who}', turnOf: '{who} to play', thinks: '{who} is thinking', counting: 'Counting', points: '{a} {x} · {b} {y}', taken2: 'Taken: {a} {x} · {b} {y}', tipDead: 'Pick a group to mark it dead or alive', tipCount: 'Counting the board', tipReads: 'Reading the board', group: { one: 'Stone', other: 'Group of {n}' }, liberties: { one: '{n} liberty: about to be taken', other: '{n} liberties' },
+    taken: 'That point is taken', ko: 'Ko: play elsewhere first', suicide: 'That stone would have no liberties', repeat: 'That repeats an earlier position', passes: '{who} passes', nothingLeft: 'Nothing left to gain: pass', ahead: { one: '{who} looks about {n} point ahead', other: '{who} looks about {n} points ahead' },
+    victory: 'VICTORY', defeat: 'DEFEAT', wins: '{who} WINS', resigned: 'YOU RESIGNED', gaveUp: '{who} resigned', givesUp: { one: '{who} resigns after {n} move', other: '{who} resigns after {n} moves' }, result: '{a} {x}, {b} {y}. {who} wins by {by}',
+    kMove: 'Move the cursor', kPlay: 'Place a stone', kMouse: 'Click a point', kPass: 'Pass; agree to the count', kUndo: 'Take back your last move', kHint: 'Suggest a move', kLeads: 'Show who holds what',
+    rule1: 'A group with no empty point beside it is taken. You may not repeat an earlier position.', rule2: 'When both players pass, stones and surrounded points are counted. White adds 6.5 on the small board, 7.5 on the others.',
+    board: 'Board', empty: 'empty', dead: 'dead', placed: '{who} {at}', took: { one: '{who} {at}, taking {n} stone', other: '{who} {at}, taking {n} stones' }, stand: '{who}: {list}',
+  },
+  pt: {
+    title: 'GO', goal: 'Cerque mais do tabuleiro que o adversário.', side0: 'Pretas', side1: 'Brancas', solo: '1 Computador', pair: '2 Dois jogadores', twoPlayers: 'Dois jogadores', gentle: 'Suave', even: 'Médio', hard: 'Difícil', goesFirst: '{who} começam', goesSecond: '{who} jogam depois',
+    gentleSays: 'Joga rápido e deixa passar muita coisa', evenSays: 'Lê um pouco antes de cada jogada', hardSays: 'Leva uns quatro segundos lendo. Mais forte no tabuleiro pequeno', sharedSays: 'Joguem por turnos no mesmo teclado e mouse', tally: 'Neste nível: {won} vitórias, {lost} derrotas', tallyDrawn: 'Neste nível: {won} vitórias, {lost} derrotas, {drew} empates',
+    resume: '{Space} continua o jogo salvo · {N} começa outro, como escolhido acima', keysTitle: '↑ ↓ tabuleiro · {← →} nível · {C} cor · {?} controles e regras', giveUp: 'Pressione {G} para desistir deste jogo', leads: 'Quem lidera {T}', hint: 'Dica {H}', undo: 'Desfazer {U}', pass: 'Passar {E}', agree: 'Aceitar {E}',
+    yourTurn: 'Sua vez · {who}', turnOf: 'Vez das pedras: {who}', thinks: '{who}: pensando', counting: 'Contagem', points: '{a} {x} · {b} {y}', taken2: 'Capturas: {a} {x} · {b} {y}', tipDead: 'Escolha um grupo para marcá-lo como morto ou vivo', tipCount: 'Contando o tabuleiro', tipReads: 'Lendo o tabuleiro', group: { one: 'Pedra', other: 'Grupo de {n}' }, liberties: { one: '{n} liberdade: prestes a ser capturado', other: '{n} liberdades' },
+    taken: 'Esse ponto está ocupado', ko: 'Ko: jogue antes em outro lugar', suicide: 'Essa pedra não teria liberdades', repeat: 'Isso repete uma posição anterior', passes: '{who}: passam', nothingLeft: 'Nada mais a ganhar: passe', ahead: { one: '{who}: cerca de {n} ponto à frente', other: '{who}: cerca de {n} pontos à frente' },
+    victory: 'VITÓRIA', defeat: 'DERROTA', wins: 'VITÓRIA: {who}', resigned: 'VOCÊ DESISTIU', gaveUp: '{who}: desistência', givesUp: { one: '{who}: desistência após {n} jogada', other: '{who}: desistência após {n} jogadas' }, result: '{a} {x}, {b} {y}. Vitória: {who}, por {by}',
+    kMove: 'Mover o cursor', kPlay: 'Colocar uma pedra', kMouse: 'Clique num ponto', kPass: 'Passar; aceitar a contagem', kUndo: 'Desfazer sua última jogada', kHint: 'Sugerir uma jogada', kLeads: 'Mostrar quem domina o quê',
+    rule1: 'Um grupo sem nenhum ponto vazio ao lado é capturado. Não se pode repetir uma posição anterior.', rule2: 'Quando os dois passam, contam-se as pedras e os pontos cercados. As brancas somam 6,5 no tabuleiro pequeno e 7,5 nos outros.',
+    board: 'Tabuleiro', empty: 'vazio', dead: 'morta', placed: '{who} {at}', took: { one: '{who} {at}, capturando {n} pedra', other: '{who} {at}, capturando {n} pedras' }, stand: '{who}: {list}',
+  },
+  es: {
+    title: 'GO', goal: 'Rodea más tablero que tu rival.', side0: 'Negras', side1: 'Blancas', solo: '1 Ordenador', pair: '2 Dos jugadores', twoPlayers: 'Dos jugadores', gentle: 'Fácil', even: 'Medio', hard: 'Difícil', goesFirst: '{who} empiezan', goesSecond: '{who} van después',
+    gentleSays: 'Juega rápido y se le escapan muchas cosas', evenSays: 'Lee un poco antes de cada jugada', hardSays: 'Tarda unos cuatro segundos en leer. Más fuerte en el tablero pequeño', sharedSays: 'Jugad por turnos con el mismo teclado y ratón', tally: 'En este nivel: {won} ganadas, {lost} perdidas', tallyDrawn: 'En este nivel: {won} ganadas, {lost} perdidas, {drew} empatadas',
+    resume: '{Space} continúa la partida guardada · {N} empieza otra como se ha elegido arriba', keysTitle: '↑ ↓ tablero · {← →} nivel · {C} color · {?} controles y reglas', giveUp: 'Pulsa {G} para rendirte', leads: 'Quién va ganando {T}', hint: 'Pista {H}', undo: 'Deshacer {U}', pass: 'Pasar {E}', agree: 'Aceptar {E}',
+    yourTurn: 'Tu turno · {who}', turnOf: 'Juegan: {who}', thinks: '{who}: pensando', counting: 'Recuento', points: '{a} {x} · {b} {y}', taken2: 'Capturas: {a} {x} · {b} {y}', tipDead: 'Elige un grupo para marcarlo como muerto o vivo', tipCount: 'Contando el tablero', tipReads: 'Leyendo el tablero', group: { one: 'Piedra', other: 'Grupo de {n}' }, liberties: { one: '{n} libertad: a punto de ser capturado', other: '{n} libertades' },
+    taken: 'Ese punto está ocupado', ko: 'Ko: juega antes en otro sitio', suicide: 'Esa piedra no tendría libertades', repeat: 'Eso repite una posición anterior', passes: '{who}: pasan', nothingLeft: 'No queda nada que ganar: pasa', ahead: { one: '{who}: aproximadamente {n} punto por delante', other: '{who}: aproximadamente {n} puntos por delante' },
+    victory: 'VICTORIA', defeat: 'DERROTA', wins: 'GANAN: {who}', resigned: 'TE HAS RENDIDO', gaveUp: '{who}: rendición', givesUp: { one: '{who}: rendición tras {n} jugada', other: '{who}: rendición tras {n} jugadas' }, result: '{a} {x}, {b} {y}. Ganan: {who}, por {by}',
+    kMove: 'Mover el cursor', kPlay: 'Poner una piedra', kMouse: 'Pulsa un punto', kPass: 'Pasar; aceptar el recuento', kUndo: 'Deshacer tu última jugada', kHint: 'Sugerir una jugada', kLeads: 'Mostrar qué domina cada uno',
+    rule1: 'Un grupo sin ningún punto vacío al lado es capturado. No se puede repetir una posición anterior.', rule2: 'Cuando los dos pasan, se cuentan las piedras y los puntos rodeados. Las blancas suman 6,5 en el tablero pequeño y 7,5 en los demás.',
+    board: 'Tablero', empty: 'vacío', dead: 'muerta', placed: '{who} {at}', took: { one: '{who} {at}, captura {n} piedra', other: '{who} {at}, captura {n} piedras' }, stand: '{who}: {list}',
+  },
+  fr: {
+    title: 'GO', goal: 'Entourez plus de terrain que votre adversaire.', side0: 'Noir', side1: 'Blanc', solo: '1 Ordinateur', pair: '2 Deux joueurs', twoPlayers: 'Deux joueurs', gentle: 'Facile', even: 'Moyen', hard: 'Difficile', goesFirst: '{who} commence', goesSecond: '{who} joue ensuite',
+    gentleSays: 'Joue vite et laisse passer beaucoup de choses', evenSays: 'Lit un peu avant chaque coup', hardSays: 'Prend environ quatre secondes pour lire. Plus fort sur le petit plateau', sharedSays: 'Jouez à tour de rôle avec le même clavier et la même souris', tally: 'À ce niveau : {won} gagnées, {lost} perdues', tallyDrawn: 'À ce niveau : {won} gagnées, {lost} perdues, {drew} nulles',
+    resume: '{Space} reprend la partie sauvegardée · {N} en commence une autre, comme choisi ci-dessus', keysTitle: '↑ ↓ plateau · {← →} niveau · {C} couleur · {?} commandes et règles', giveUp: 'Appuyez sur {G} pour abandonner cette partie', leads: 'Qui mène {T}', hint: 'Conseil {H}', undo: 'Annuler {U}', pass: 'Passer {E}', agree: 'Accepter {E}',
+    yourTurn: 'À vous · {who}', turnOf: 'À {who} de jouer', thinks: '{who} réfléchit', counting: 'Décompte', points: '{a} {x} · {b} {y}', taken2: 'Prises : {a} {x} · {b} {y}', tipDead: 'Choisissez un groupe pour le marquer mort ou vivant', tipCount: 'Décompte du plateau', tipReads: 'Lecture du plateau', group: { one: 'Pierre', other: 'Groupe de {n}' }, liberties: { one: '{n} liberté : sur le point d’être pris', other: '{n} libertés' },
+    taken: 'Cette intersection est occupée', ko: 'Ko : jouez d’abord ailleurs', suicide: 'Cette pierre n’aurait aucune liberté', repeat: 'Cela répète une position précédente', passes: '{who} passe', nothingLeft: 'Plus rien à gagner : passez', ahead: { one: '{who} semble mener d’environ {n} point', other: '{who} semble mener d’environ {n} points' },
+    victory: 'VICTOIRE', defeat: 'DÉFAITE', wins: '{who} GAGNE', resigned: 'VOUS ABANDONNEZ', gaveUp: '{who} abandonne', givesUp: { one: '{who} abandonne après {n} coup', other: '{who} abandonne après {n} coups' }, result: '{a} {x}, {b} {y}. {who} gagne de {by}',
+    kMove: 'Déplacer le curseur', kPlay: 'Poser une pierre', kMouse: 'Cliquez sur une intersection', kPass: 'Passer ; accepter le décompte', kUndo: 'Annuler votre dernier coup', kHint: 'Conseiller un coup', kLeads: 'Montrer qui tient quoi',
+    rule1: 'Un groupe sans intersection vide à côté est pris. On ne peut pas répéter une position précédente.', rule2: 'Quand les deux joueurs passent, on compte les pierres et les intersections entourées. Blanc ajoute 6,5 sur le petit plateau, 7,5 sur les autres.',
+    board: 'Plateau', empty: 'vide', dead: 'morte', placed: '{who} {at}', took: { one: '{who} {at}, prend {n} pierre', other: '{who} {at}, prend {n} pierres' }, stand: '{who} : {list}',
+  },
+  de: {
+    title: 'GO', goal: 'Umzingle mehr vom Brett als dein Gegner.', side0: 'Schwarz', side1: 'Weiß', solo: '1 Computer', pair: '2 Zwei Spieler', twoPlayers: 'Zwei Spieler', gentle: 'Leicht', even: 'Mittel', hard: 'Schwer', goesFirst: '{who} beginnt', goesSecond: '{who} zieht danach',
+    gentleSays: 'Spielt schnell und übersieht vieles', evenSays: 'Liest vor jedem Zug ein wenig', hardSays: 'Liest etwa vier Sekunden lang. Am stärksten auf dem kleinen Brett', sharedSays: 'Spielt abwechselnd an derselben Tastatur und Maus', tally: 'Auf dieser Stufe: {won} gewonnen, {lost} verloren', tallyDrawn: 'Auf dieser Stufe: {won} gewonnen, {lost} verloren, {drew} unentschieden',
+    resume: '{Space} setzt das gespeicherte Spiel fort · {N} beginnt ein neues wie oben gewählt', keysTitle: '↑ ↓ Brett · {← →} Stufe · {C} Farbe · {?} Steuerung und Regeln', giveUp: 'Mit {G} dieses Spiel aufgeben', leads: 'Wer führt {T}', hint: 'Tipp {H}', undo: 'Zurück {U}', pass: 'Passen {E}', agree: 'Einverstanden {E}',
+    yourTurn: 'Du bist dran · {who}', turnOf: '{who} ist am Zug', thinks: '{who} überlegt', counting: 'Auszählung', points: '{a} {x} · {b} {y}', taken2: 'Geschlagen: {a} {x} · {b} {y}', tipDead: 'Wähle eine Gruppe, um sie als tot oder lebend zu markieren', tipCount: 'Das Brett wird ausgezählt', tipReads: 'Das Brett wird gelesen', group: { one: 'Stein', other: 'Gruppe aus {n}' }, liberties: { one: '{n} Freiheit: wird gleich geschlagen', other: '{n} Freiheiten' },
+    taken: 'Dieser Punkt ist besetzt', ko: 'Ko: Spiel erst woanders', suicide: 'Dieser Stein hätte keine Freiheiten', repeat: 'Das wiederholt eine frühere Stellung', passes: '{who} passt', nothingLeft: 'Nichts mehr zu gewinnen: passen', ahead: { one: '{who} führt wohl mit etwa {n} Punkt', other: '{who} führt wohl mit etwa {n} Punkten' },
+    victory: 'SIEG', defeat: 'NIEDERLAGE', wins: '{who} GEWINNT', resigned: 'DU HAST AUFGEGEBEN', gaveUp: '{who} hat aufgegeben', givesUp: { one: '{who} gibt nach {n} Zug auf', other: '{who} gibt nach {n} Zügen auf' }, result: '{a} {x}, {b} {y}. {who} gewinnt mit {by}',
+    kMove: 'Den Cursor bewegen', kPlay: 'Einen Stein setzen', kMouse: 'Einen Punkt anklicken', kPass: 'Passen; der Zählung zustimmen', kUndo: 'Deinen letzten Zug zurücknehmen', kHint: 'Einen Zug vorschlagen', kLeads: 'Zeigen, wem was gehört',
+    rule1: 'Eine Gruppe ohne leeren Punkt daneben wird geschlagen. Eine frühere Stellung darf nicht wiederholt werden.', rule2: 'Wenn beide passen, zählen Steine und umzingelte Punkte. Weiß bekommt 6,5 auf dem kleinen Brett dazu, sonst 7,5.',
+    board: 'Brett', empty: 'leer', dead: 'tot', placed: '{who} {at}', took: { one: '{who} {at}, schlägt {n} Stein', other: '{who} {at}, schlägt {n} Steine' }, stand: '{who}: {list}',
+  },
+};
+// The words every one of these games shares, by language. A game's own words.js wins where both have one.
+const SHARED_WORDS = {
+  en: {
+    language: 'English', auto: 'Automatic', begin: 'Press {Space} to begin', paused: 'PAUSED', resumeKey: 'Press {Esc} to resume', leave: 'Press {Q} to go back to Game Vibes', again: 'Press {Space} to play again', newBest: 'New best!', best: 'BEST',
+    controls: 'CONTROLS', arrows: 'Arrows / WASD', mouse: 'Mouse', space: 'Space / Enter', kPause: 'Pause, resume, back to all games', kMute: 'Sound on or off', kOptions: 'Options, when paused or on the title', kInfo: 'Read out where things stand', close: 'Press any key to close',
+    options: 'OPTIONS', optionsKey: 'Options {O}', optLanguage: 'Language', optMotion: 'Movement', motionAuto: 'As the system says', motionLess: 'Less', motionFull: 'Full', optGlow: 'Glow', optSound: 'Sound', on: 'On', off: 'Off', optLog: 'Log', showLog: 'Show', saveLog: 'Save as a file', logSays: 'What happened lately. It stays on this computer unless you share it.', back: 'Press {Esc} to go back',
+    broken: 'Something went wrong. Your game is saved: the log in the options says more.', lostGraphics: 'The graphics stopped for a moment', no3d: 'NO 3D', no3dSays: 'This game needs WebGL, and the browser could not start it on this computer.',
+  },
+  pt: {
+    language: 'Português', auto: 'Automático', begin: 'Pressione {Space} para começar', paused: 'PAUSA', resumeKey: 'Pressione {Esc} para continuar', leave: 'Pressione {Q} para voltar ao Game Vibes', again: 'Pressione {Space} para jogar de novo', newBest: 'Novo recorde!', best: 'RECORDE',
+    controls: 'CONTROLES', arrows: 'Setas / WASD', mouse: 'Mouse', space: 'Espaço / Enter', kPause: 'Pausar, continuar, voltar à lista de jogos', kMute: 'Ligar ou desligar o som', kOptions: 'Opções, na pausa ou no início', kInfo: 'Ler em voz alta a situação do jogo', close: 'Pressione qualquer tecla para fechar',
+    options: 'OPÇÕES', optionsKey: 'Opções {O}', optLanguage: 'Idioma', optMotion: 'Movimento', motionAuto: 'Como no sistema', motionLess: 'Menos', motionFull: 'Completo', optGlow: 'Brilho', optSound: 'Som', on: 'Ligado', off: 'Desligado', optLog: 'Registro', showLog: 'Mostrar', saveLog: 'Salvar em arquivo', logSays: 'O que aconteceu há pouco. Fica neste computador, a menos que você compartilhe.', back: 'Pressione {Esc} para voltar',
+    broken: 'Algo deu errado. Seu jogo está salvo: o registro nas opções diz mais.', lostGraphics: 'Os gráficos pararam por um momento', no3d: 'SEM 3D', no3dSays: 'Este jogo precisa de WebGL, e o navegador não conseguiu iniciá-lo neste computador.',
+  },
+  es: {
+    language: 'Español', auto: 'Automático', begin: 'Pulsa {Space} para empezar', paused: 'PAUSA', resumeKey: 'Pulsa {Esc} para seguir', leave: 'Pulsa {Q} para volver a Game Vibes', again: 'Pulsa {Space} para jugar otra vez', newBest: '¡Nuevo récord!', best: 'RÉCORD',
+    controls: 'CONTROLES', arrows: 'Flechas / WASD', mouse: 'Ratón', space: 'Espacio / Intro', kPause: 'Pausar, seguir, volver a la lista de juegos', kMute: 'Activar o quitar el sonido', kOptions: 'Opciones, en la pausa o al inicio', kInfo: 'Leer en voz alta cómo va el juego', close: 'Pulsa cualquier tecla para cerrar',
+    options: 'OPCIONES', optionsKey: 'Opciones {O}', optLanguage: 'Idioma', optMotion: 'Movimiento', motionAuto: 'Como el sistema', motionLess: 'Menos', motionFull: 'Completo', optGlow: 'Resplandor', optSound: 'Sonido', on: 'Sí', off: 'No', optLog: 'Registro', showLog: 'Mostrar', saveLog: 'Guardar en un archivo', logSays: 'Lo que ha pasado hace poco. Se queda en este ordenador salvo que lo compartas.', back: 'Pulsa {Esc} para volver',
+    broken: 'Algo ha fallado. Tu partida está guardada: el registro, en las opciones, dice más.', lostGraphics: 'Los gráficos se han parado un momento', no3d: 'SIN 3D', no3dSays: 'Este juego necesita WebGL y el navegador no ha podido iniciarlo en este ordenador.',
+  },
+  fr: {
+    language: 'Français', auto: 'Automatique', begin: 'Appuyez sur {Space} pour commencer', paused: 'PAUSE', resumeKey: 'Appuyez sur {Esc} pour reprendre', leave: 'Appuyez sur {Q} pour revenir à Game Vibes', again: 'Appuyez sur {Space} pour rejouer', newBest: 'Nouveau record !', best: 'RECORD',
+    controls: 'COMMANDES', arrows: 'Flèches / WASD', mouse: 'Souris', space: 'Espace / Entrée', kPause: 'Pause, reprise, retour à la liste des jeux', kMute: 'Activer ou couper le son', kOptions: 'Options, en pause ou à l’accueil', kInfo: 'Lire à voix haute où en est la partie', close: 'Appuyez sur une touche pour fermer',
+    options: 'OPTIONS', optionsKey: 'Options {O}', optLanguage: 'Langue', optMotion: 'Mouvement', motionAuto: 'Comme le système', motionLess: 'Réduit', motionFull: 'Complet', optGlow: 'Halo', optSound: 'Son', on: 'Oui', off: 'Non', optLog: 'Journal', showLog: 'Afficher', saveLog: 'Enregistrer dans un fichier', logSays: 'Ce qui s’est passé récemment. Il reste sur cet ordinateur, sauf si vous le partagez.', back: 'Appuyez sur {Esc} pour revenir',
+    broken: 'Un problème est survenu. Votre partie est sauvegardée : le journal, dans les options, en dit plus.', lostGraphics: 'L’affichage s’est arrêté un instant', no3d: 'PAS DE 3D', no3dSays: 'Ce jeu a besoin de WebGL, que le navigateur n’a pas pu démarrer sur cet ordinateur.',
+  },
+  de: {
+    language: 'Deutsch', auto: 'Automatisch', begin: '{Space} drücken, um zu beginnen', paused: 'PAUSE', resumeKey: 'Weiter mit {Esc}', leave: 'Mit {Q} zurück zu Game Vibes', again: 'Mit {Space} noch einmal spielen', newBest: 'Neuer Rekord!', best: 'REKORD',
+    controls: 'STEUERUNG', arrows: 'Pfeile / WASD', mouse: 'Maus', space: 'Leertaste / Enter', kPause: 'Pause, weiter, zurück zur Spieleliste', kMute: 'Ton an oder aus', kOptions: 'Optionen, in der Pause oder am Anfang', kInfo: 'Den Spielstand vorlesen', close: 'Zum Schließen eine Taste drücken',
+    options: 'OPTIONEN', optionsKey: 'Optionen {O}', optLanguage: 'Sprache', optMotion: 'Bewegung', motionAuto: 'Wie im System', motionLess: 'Weniger', motionFull: 'Voll', optGlow: 'Leuchten', optSound: 'Ton', on: 'An', off: 'Aus', optLog: 'Protokoll', showLog: 'Zeigen', saveLog: 'Als Datei speichern', logSays: 'Was zuletzt geschah. Es bleibt auf diesem Computer, solange du es nicht teilst.', back: 'Zurück mit {Esc}',
+    broken: 'Etwas ist schiefgegangen. Dein Spiel ist gespeichert: Mehr steht im Protokoll in den Optionen.', lostGraphics: 'Die Grafik hat kurz ausgesetzt', no3d: 'KEIN 3D', no3dSays: 'Dieses Spiel braucht WebGL, und der Browser konnte es auf diesem Computer nicht starten.',
+  },
+};
+for (const [lang, words] of Object.entries(SHARED_WORDS)) WORDS[lang] = { ...words, ...WORDS[lang] };
+// ---- What happened -------------------------------------------------------------------------------
+// Kept in memory, with the last part saved for the next start, so a bug report has something to go on. Nothing
+// is sent anywhere: the player can read it, and save it as a file, from the options.
+const _book = logbook(() => performance.now(), 300);
+const log = (level, event, data) => _book.add(level, event, data);
+function _keepLog() { if (!FIXED_SEED) saved.set('log', _book.lines().slice(-100)); }
+addEventListener('error', event => { log('error', event.message, { stack: event.error?.stack?.split('\n').slice(0, 4) }); _keepLog(); });
+addEventListener('unhandledrejection', event => { log('error', 'promise', { reason: String(event.reason?.stack ?? event.reason).split('\n').slice(0, 4) }); _keepLog(); });
+addEventListener('pagehide', () => _keepLog());
 // =============================================================================
-// THE FRAME, PART ONE: what the game builds on. Keep it; change only ACTIONS, the camera,
-// the lights and the fog. The game may use: renderer, scene, camera, sun, fitCamera, saved,
+// THE FRAME, PART ONE: what the game builds on. The same in every one of these games.
+// The game may use: renderer, scene, camera, sun, fitCamera, saved,
 // FIXED_SEED, random, isHeld, wasPressed, pointer, wasClicked, pick, pickPlane, sound, noise,
 // score, best, state, shake, $. Names starting with _ are the frame's alone.
 // =============================================================================
@@ -133,7 +327,7 @@ for (const [key, value] of Object.entries(PALETTE)) document.documentElement.sty
 // Saved data. Storage can fail or hold junk; the game must still run.
 const saved = {
   get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`omarchy-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
+  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch (error) { log('warn', 'save failed', { key, error: error.name }); } },
   remove(key) { try { localStorage.removeItem(`omarchy-game:${NAME}:${key}`); } catch {} },
 };
 
@@ -153,7 +347,8 @@ try {
   renderer = new THREE.WebGLRenderer({ antialias: true });
 } catch (error) {
   for (const screen of document.querySelectorAll('.screen, #hud')) screen.remove();
-  document.body.insertAdjacentHTML('beforeend', '<div class="screen show"><div><h1>NO 3D</h1><p>This game needs WebGL, and the browser could not start it on this computer.</p><p class="dim"></p></div></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div class="screen show"><div><h1></h1><p></p><p class="dim"></p></div></div>');
+  const text = speaker(WORDS, pickLanguage(WORDS, navigator.languages)), box = document.querySelector('.screen > div').children; box[0].textContent = text('no3d'); box[1].textContent = text('no3dSays');
   document.querySelector('.screen .dim').textContent = error.message;
   addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -216,11 +411,6 @@ addEventListener('resize', () => {
 
 // Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
 // frame for the screens, and once per simulation step inside update(), so a press is never lost or doubled.
-const ACTIONS = {
-  left: ['ArrowLeft', 'a'], right: ['ArrowRight', 'd'], up: ['ArrowUp', 'w'], down: ['ArrowDown', 's'],
-  action: ['Space', 'Enter'], pause: ['Escape', 'p'], leave: ['q'], mute: ['m'], help: ['/', '?'],
-  hint: ['h'], undo: ['u'], pass: ['e'], estimate: ['t'],
-};
 const keyBinding = event => {
   const key = event.key.toLowerCase();
   return /^[a-z/?]$/.test(key) ? key : event.code;
@@ -230,6 +420,7 @@ let _inStep = false;
 const isHeld = action => [..._held.values()].some(key => ACTIONS[action].includes(key));
 const wasPressed = action => ACTIONS[action].some(key => (_inStep ? _stepPressed : _pressed).has(key));
 addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || (event.target.closest?.('button, select, textarea') && ['Enter', 'Space', 'Tab'].includes(event.code))) return;   // that key is for the browser, or for the button in focus
   const key = (event.repeat && _held.get(event.code)) || keyBinding(event);
   if (Object.values(ACTIONS).flat().includes(key)) event.preventDefault();
   const moving = ['left', 'right', 'up', 'down'].some(action => ACTIONS[action].includes(key));
@@ -237,8 +428,19 @@ addEventListener('keydown', event => {
   _held.set(event.code, key);
   _unlockSound();
 });
+addEventListener('click', () => _unlockSound());
 addEventListener('keyup', event => _held.delete(event.code));
 addEventListener('blur', () => _held.clear());
+
+// A gamepad presses the keys PAD gives for its buttons, and the arrows for its stick.
+let _padHeld = new Set();
+function _readPad() {
+  let pads = []; try { pads = [...navigator.getGamepads()]; } catch {}
+  const now = padKeys(pads, { 0: 'Space', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight', ...PAD });
+  for (const key of now) { if (!_padHeld.has(key)) { _pressed.add(key); _stepPressed.add(key); } _held.set(`pad ${key}`, key); }
+  for (const key of _padHeld) if (!now.has(key)) _held.delete(`pad ${key}`);
+  _padHeld = now;
+}
 
 // The mouse, for games that want it. pointer.x/y run -1..1 across the window; wasClicked(button) works
 // like wasPressed (0 left, 1 middle, 2 right); pick(objects) is the nearest hit under the pointer, or null.
@@ -259,9 +461,16 @@ function pickPlane(y = 0) {
 
 // Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
 let _audio = null, _muted = saved.get('muted', false);
+let _limiter = null;
 function _unlockSound() {
   try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
 }
+// Everything heard goes through here, so many sounds at once never crackle.
+function speakers() {
+  if (!_limiter) { _limiter = _audio.createDynamicsCompressor(); _limiter.threshold.value = -14; _limiter.ratio.value = 8; _limiter.attack.value = 0.003; _limiter.release.value = 0.2; _limiter.connect(_audio.destination); }
+  return _limiter;
+}
+let _hiss = null;                          // one second of noise, made once
 function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
   if (_muted || _audio?.state !== 'running') return;
   const t = _audio.currentTime, osc = _audio.createOscillator(), gain = _audio.createGain();
@@ -270,127 +479,373 @@ function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volum
   osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
   gain.gain.setValueAtTime(volume, t);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  osc.connect(gain).connect(_audio.destination);
+  osc.connect(gain).connect(speakers());
   osc.start(t);
   osc.stop(t + seconds);
 }
 // Noise for knocks, thuds, explosions and mechanical clicks: lower `tone` sounds duller.
 function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
   if (_muted || _audio?.state !== 'running') return;
-  const t = _audio.currentTime, buffer = _audio.createBuffer(1, Math.ceil(_audio.sampleRate * seconds), _audio.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  if (!_hiss) { _hiss = _audio.createBuffer(1, _audio.sampleRate, _audio.sampleRate); const data = _hiss.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1; }
+  const t = _audio.currentTime;
   const source = _audio.createBufferSource(), filter = _audio.createBiquadFilter(), gain = _audio.createGain();
-  source.buffer = buffer;
+  source.buffer = _hiss; source.loop = true;
   filter.type = 'lowpass';
   filter.frequency.value = tone;
   gain.gain.setValueAtTime(volume, t);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  source.connect(filter).connect(gain).connect(_audio.destination);
-  source.start(t);
+  source.connect(filter).connect(gain).connect(speakers());
+  source.start(t, Math.random()); source.stop(t + seconds);
 }
 
 const $ = id => document.getElementById(id);
 let state = 'title', score = 0, best = saved.get('best', null), shake = 0;
 let _helpFrom = 'title';
 
-// ---- Rules and the computer player ---------------------------------------------------------------
-// Everything in here is self-contained, so the same code runs on the page and in the thinker's own thread.
-// A board is a grid with a border: 0 empty, 1 black, 2 white, 3 outside. Points are indexes into it; 0 is a pass.
-function goCore(N) {
-  const W = N + 2, SIZE = W * W, BLACK = 1, WHITE = 2, STEP = [1, -1, W, -W], DIAG = [W + 1, W - 1, -W + 1, -W - 1], POINTS = [];
-  for (let y = 1; y <= N; y++) for (let x = 1; x <= N; x++) POINTS.push(y * W + x);
-  const empty = () => { const b = new Uint8Array(SIZE).fill(3); for (const p of POINTS) b[p] = 0; return b; };
-  const stamp = new Int32Array(SIZE), stack = new Int32Array(SIZE), group = new Int32Array(SIZE); let tick = 0, groupSize = 0, liberty = 0;
-  // Liberties of the group at p, counting no further than `most`. Leaves the group's stones in `group`.
+// ---- For everyone: languages, options, screen readers, and when something breaks -----------------
+const comfort = { motion: 'auto', glow: true, ...saved.get('comfort', {}) }, _still = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = () => comfort.motion === 'auto' ? _still.matches : comfort.motion === 'less';
+// A browser may go on reporting the language it was first opened in; Intl follows the desktop's.
+const LANG = pickLanguage(WORDS, [saved.get('lang', null), Intl.DateTimeFormat().resolvedOptions().locale, ...navigator.languages].filter(Boolean)), say = speaker(WORDS, LANG);
+document.documentElement.lang = LANG;
+
+// Texts name keys as {Space}, and those show as keys. Other gaps are filled in as usual.
+const _KEY = /\{(Space|Esc|← →|\?|[A-Z])\}/;
+function fill(el, key, gaps) { el.replaceChildren(...say(key, gaps).split(_KEY).map((part, i) => { if (i % 2 === 0) return part; const k = document.createElement('span'); k.className = 'key'; k.textContent = part; return k; })); }
+const spoken = (key, gaps) => say(key, gaps).replace(/[{}]/g, '');
+const put_ = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+
+// Colours for words, moved toward black or white where the theme's own would be hard to read.
+{
+  const { background: ground, foreground, accent } = PALETTE, text = readable(foreground, ground, 7), root = document.documentElement.style;
+  root.setProperty('--text', text); root.setProperty('--bright', readable(accent, ground, 4.5)); root.setProperty('--soft', readable(blend(foreground, ground, 0.35), ground, 4.5)); root.setProperty('--edge', readable(blend(foreground, ground, 0.6), ground, 3));
+  for (const name of ['red', 'orange', 'yellow', 'green']) root.setProperty(`--${name}-text`, readable(PALETTE[name], ground, 4.5));
+  const style = document.createElement('style'); style.textContent = `
+    body { color: var(--text); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace, sans-serif; } .key, .screen h1, button b { color: var(--bright); } .dim { color: var(--soft); }
+    button { color: var(--text); border-color: var(--edge); } .row, #hud, #panel { flex-wrap: wrap; } .screen { overflow: auto; } .screen > div { margin: auto; max-width: min(92vw, 1000px); box-sizing: border-box; outline: none; }
+    :focus-visible { outline: 3px solid var(--bright); outline-offset: 2px; } button.plain { background: none; border: none; padding: 4px 10px; font-size: 18px; } .away { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #options .row { align-items: center; justify-content: flex-start; margin: 10px 0; } #options .row > span { width: 7.5em; text-align: right; margin-inline-end: 8px; } #log { width: min(80vw, 860px); height: 34vh; font: 13px monospace; background: var(--background); color: var(--text); pointer-events: auto; }
+    @media (max-height: 640px) { .screen > div { padding: 12px 24px; } .screen h1 { font-size: 34px; margin-bottom: 4px; } .screen p, button { font-size: 15px; } .row { margin: 5px 0 !important; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }`; document.head.append(style);
+  document.body.insertAdjacentHTML('beforeend', '<div id="live" class="away" aria-live="polite" aria-atomic="true"></div><div id="alert" class="away" aria-live="assertive" aria-atomic="true"></div><div id="mirror" class="away" role="group"></div><div id="options" class="screen"><div><h1 data-say="options"></h1><div id="settings"></div><p id="log-says" class="dim" data-say="logSays" hidden></p><textarea id="log" readonly hidden></textarea><p class="dim" data-say="back"></p></div></div>');
+}
+const SCREENS = ['title', 'paused', 'over', 'help', 'options'];
+for (const id of SCREENS) { const box = $(id).firstElementChild, head = box.querySelector('h1'); head.id ||= `${id}-name`; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', head.id); }
+$('over').firstElementChild.setAttribute('aria-describedby', 'over-detail'); $('log').setAttribute('aria-label', say('optLog')); renderer.domElement.setAttribute('aria-hidden', 'true');
+for (const el of document.querySelectorAll('[data-say]')) fill(el, el.dataset.say);
+
+// Whatever is behind a screen can't be reached while it is up, and the screen is read out as it opens.
+function _attend() {
+  for (const el of document.body.children) if (el.id && !['live', 'alert'].includes(el.id)) el.inert = SCREENS.includes(el.id) ? !el.classList.contains('show') : state !== 'playing';
+  const open = document.querySelector('.screen.show > div'); if (open) { if (!open.contains(document.activeElement)) open.focus({ preventScroll: true }); } else if (_reading) _aimed(); else document.activeElement?.blur();
+}
+
+// tell: read out when there is a pause. urge: read out at once, for the answer to a key.
+const _polite = caller(0.5), _urgent = caller(0.05), tell = text => _polite.say(text), urge = text => _urgent.say(text);
+function _announce(dt) { for (const [voice, id] of [[_polite, 'live'], [_urgent, 'alert']]) { const text = voice.next(dt); if (text) $(id).textContent = text; } }
+
+// The board again as buttons, for screen readers: name says what it is, cells what is on each spot. Arrow keys
+// move the game's own cursor, and the focus follows it once the player has gone into the board.
+let _reading = false, _spot = 0, _pressSpot = null;
+$('mirror').addEventListener('focusin', () => { _reading = true; }); $('mirror').addEventListener('focusout', event => { if (event.relatedTarget) _reading = false; });
+function mirror(name, cells, at, press) {
+  const box = $('mirror'); box.setAttribute('aria-label', name); _spot = at; _pressSpot = press;
+  while (box.children.length > cells.length) box.lastChild.remove();
+  while (box.children.length < cells.length) { const b = document.createElement('button'), i = box.children.length; b.onclick = () => _pressSpot(i); box.append(b); }
+  cells.forEach((text, i) => { const b = box.children[i]; if (b.textContent !== text) b.textContent = text; b.tabIndex = i === at ? 0 : -1; }); if (_reading && state === 'playing') _aimed();
+}
+function _aimed() { $('mirror').children[_spot]?.focus({ preventScroll: true }); }
+
+// Options, from the title, the pause screen and the end.
+let _optionsFrom = 'title';
+function _setting(name, choices, at, act) {
+  const row = document.createElement('div'), label = document.createElement('span'); row.className = 'row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', name); label.textContent = name; row.append(label);
+  choices.forEach((text, n) => { const b = document.createElement('button'); b.textContent = text; b.onclick = () => { act(n); mark(n); }; row.append(b); });
+  const mark = on => [...row.querySelectorAll('button')].forEach((b, n) => { b.classList.toggle('on', n === on); if (on >= 0) b.setAttribute('aria-pressed', n === on); }); mark(at); $('settings').append(row);
+}
+const _comfortable = (key, value) => { comfort[key] = value; saved.set('comfort', comfort); };
+function openOptions() {
+  _optionsFrom = state; $('settings').replaceChildren(); $('log').hidden = $('log-says').hidden = true; const langs = Object.keys(SHARED_WORDS);
+  _setting(say('optLanguage'), [say('auto'), ...langs.map(l => SHARED_WORDS[l].language)], langs.indexOf(saved.get('lang', null)) + 1, n => { if (n) saved.set('lang', langs[n - 1]); else saved.remove('lang'); location.reload(); });
+  _setting(say('optMotion'), [say('motionAuto'), say('motionLess'), say('motionFull')], ['auto', 'less', 'full'].indexOf(comfort.motion), n => _comfortable('motion', ['auto', 'less', 'full'][n]));
+  if (PALETTE.mode === 'dark') _setting(say('optGlow'), [say('on'), say('off')], comfort.glow ? 0 : 1, n => _comfortable('glow', n === 0));
+  _setting(say('optSound'), [say('on'), say('off')], _muted ? 1 : 0, n => { _muted = n === 1; saved.set('muted', _muted); });
+  if (typeof gameOptions === 'function') gameOptions(_setting);
+  _setting(say('optLog'), [say('showLog'), say('saveLog')], -1, n => { const text = _report(); if (!n) { $('log').hidden = $('log-says').hidden = false; $('log').value = text; $('log').focus(); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = `${NAME}-log.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+  show('options');
+}
+function closeOptions() { show(_optionsFrom); }
+$('options').addEventListener('keydown', event => { const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]; if (!by || event.target.id === 'log') return; const all = [...$('settings').querySelectorAll('button')], i = all.indexOf(document.activeElement); all[(i + by + all.length) % all.length].focus(); });
+for (const [id, act] of [['begin', () => startRound()], ['resume', () => startRound()], ['again', () => startRound()], ['go-on', () => show('playing')], ['leave', () => history.back()], ['to-options', () => openOptions()], ['to-options-too', () => openOptions()]]) if ($(id)) $(id).onclick = act;
+
+// When something breaks the player is told, once, and the game goes on if it can.
+const _before = saved.get('log', []), _faults = new Set();
+function _report() { const gl = renderer.getContext(); return [`${NAME}, ${LANG}, ${PALETTE.mode}, ${gl.getParameter(gl.RENDERER)}, ${innerWidth}×${innerHeight} at ${renderer.getPixelRatio().toFixed(2)}`, '--- last time', ..._before, '--- now', ..._book.lines()].join('\n'); }
+function _failed(error) {
+  if (_faults.has(error.message)) return; _faults.add(error.message); log('error', error.message, { stack: error.stack?.split('\n').slice(0, 4) }); _keepLog(); console.error(error);
+  if (typeof herald === 'function') herald(say('broken'), 6);
+}
+renderer.domElement.addEventListener('webglcontextlost', () => { log('warn', 'graphics lost'); if (state === 'playing') show('paused'); });
+renderer.domElement.addEventListener('webglcontextrestored', () => { log('info', 'graphics back'); renderer.shadowMap.needsUpdate = true; tell(say('lostGraphics')); });
+
+// Less sharp while the computer can't keep up. Not with a fixed seed, whose pictures are compared.
+let sharpness = 1; const _pace = pacer();
+function _sharpen(dt) { if (FIXED_SEED) return; const share = _pace(dt); if (share === sharpness) return; sharpness = share; log('info', 'sharpness', share); fitPixels(); }
+// The rules of Go and its computer player. No drawing in here, so all of it can be tested.
+// build.mjs puts this file into index.html without the word `export`.
+
+// Self-contained: the page also hands this function's own text to the thread the computer thinks in.
+// A board is a grid with a border: 0 empty, 1 black, 2 white, 3 outside. Points are indexes into it,
+// and 0, which is never on the board, stands for a pass.
+function goCore(N, now = Date.now, longest = N * N * 3) {
+  const W = N + 2, SIZE = W * W, each = f => Array.from({ length: SIZE }, (_, p) => f(p));
+  const POINTS = each(p => p).filter(p => p % W % (N + 1) && Math.floor(p / W) % (N + 1));     // not in the first or last column or row
+  const NEAR = each(p => [p - W, p + W, p - 1, p + 1]), CORNERS = each(p => [p + W + 1, p + W - 1, p - W + 1, p - W - 1]);   // the points beside each point, and diagonal to it
+  // Where speed matters, loops count k down over the four in NEAR: that is half again as fast as for...of.
+  function empty() { const b = new Uint8Array(SIZE).fill(3); for (const p of POINTS) b[p] = 0; return b; }
+
+  // Counts the liberties of the group at p, stopping at `most`. Leaves the group's stones in `group`
+  // and the last liberty found in `liberty`.
+  const stamp = new Int32Array(SIZE), stack = new Int32Array(SIZE), group = new Int32Array(SIZE);
+  let tick = 0, groupSize = 0, liberty = 0;
   function liberties(b, p, most) {
-    const color = b[p]; let n = 0, top = 0; tick++; groupSize = 0; stack[top++] = p; stamp[p] = tick;
-    while (top) { const q = stack[--top]; group[groupSize++] = q; for (let k = 0; k < 4; k++) { const o = q + STEP[k]; if (stamp[o] === tick) continue; const c = b[o]; if (c === 0) { stamp[o] = tick; liberty = o; if (++n >= most) return n; } else if (c === color) { stamp[o] = tick; stack[top++] = o; } } }
-    return n;
+    const color = b[p];
+    let found = 0, top = 1;
+    // Stryker disable next-line UpdateOperator: any number not used before will do, so counting down is the same
+    tick++;
+    groupSize = 0;
+    stack[0] = p;
+    stamp[p] = tick;
+    while (top) {
+      const q = stack[--top];
+      group[groupSize++] = q;
+      const near = NEAR[q];
+      for (let k = 4; k--;) {
+        const o = near[k];
+        if (stamp[o] === tick) continue;
+        if (b[o] === 0) { stamp[o] = tick; liberty = o; if (++found === most) return found; }
+        else if (b[o] === color) { stamp[o] = tick; stack[top++] = o; }
+      }
+    }
+    return found;
   }
-  // Put a stone down in place. Returns how many it took, or -1 (and changes nothing) if it isn't allowed. st.ko is the point ko forbids.
+  function groupAt(b, p) { liberties(b, p, SIZE); return [...group.slice(0, groupSize)]; }
+
+  // Puts a stone down in place. Returns how many it took, or -1 (and changes nothing) if it isn't
+  // allowed. st.ko is the point that can't be played because it would undo the last move.
   function put(b, p, color, st) {
     if (b[p] !== 0 || p === st.ko) return -1;
-    b[p] = color; let taken = 0, last = 0; const foe = 3 - color;
-    for (let k = 0; k < 4; k++) { const o = p + STEP[k]; if (b[o] === foe && liberties(b, o, 1) === 0) { for (let i = 0; i < groupSize; i++) b[group[i]] = 0; taken += groupSize; last = o; } }
-    if (!taken) { let free = false; for (let k = 0; k < 4 && !free; k++) free = b[p + STEP[k]] === 0; if (!free && liberties(b, p, 1) === 0) { b[p] = 0; return -1; } }
-    st.ko = taken === 1 && liberties(b, p, 2) === 1 && groupSize === 1 ? last : 0; return taken;
+    b[p] = color;
+    let taken = 0, last = 0;
+    const near = NEAR[p];
+    for (let k = 4; k--;) {
+      const o = near[k];
+      if (b[o] !== 3 - color || liberties(b, o, 1)) continue;
+      for (const q of group.subarray(0, groupSize)) b[q] = 0;
+      taken += groupSize;
+      last = o;
+    }
+    if (!liberties(b, p, 1)) { b[p] = 0; return -1; }
+    st.ko = taken === 1 && liberties(b, p, 2) === 1 && groupSize === 1 ? last : 0;
+    return taken;
   }
+
+  // A point surrounded by one colour that the other could never take, so filling it only hurts.
   function isEye(b, p, color) {
-    for (let k = 0; k < 4; k++) { const c = b[p + STEP[k]]; if (c !== color && c !== 3) return false; }
-    let bad = 0, edge = 0; for (let k = 0; k < 4; k++) { const c = b[p + DIAG[k]]; if (c === 3) edge = 1; else if (c === 3 - color) bad++; } return bad + edge < 2;
+    const near = NEAR[p];
+    for (let k = 4; k--;) { const c = b[near[k]]; if (c !== color && c !== 3) return false; }
+    let edge = 0, lost = 0;
+    for (const o of CORNERS[p]) { if (b[o] === 3) edge = 1; else if (b[o] !== 0 && b[o] !== color) lost++; }
+    return edge + lost < 2;
   }
-  // Who each point belongs to when a board is played right out: 1 black, -1 white, 0 neither.
-  function owners(b, out) { for (const p of POINTS) { let c = b[p]; if (!c) { let black = 0, white = 0; for (let k = 0; k < 4; k++) { const o = b[p + STEP[k]]; if (o === 1) black = 1; else if (o === 2) white = 1; } c = black && !white ? 1 : white && !black ? 2 : 0; } out[p] = c === 1 ? 1 : c === 2 ? -1 : 0; } return out; }
-  // Final score by area, black minus white, before komi: stones, and empty regions touching one colour only. `dead` stones are lifted first.
-  function area(board, dead = []) {
-    const b = board.slice(); for (const p of dead) b[p] = 0; const own = new Int8Array(SIZE), seen = new Uint8Array(SIZE); let sum = 0;
+
+  // The score by area, black minus white, before White's bonus: stones, and empty regions that touch one
+  // colour only. own: who has each point, 1 black, -1 white, 0 neither.
+  function area(b) {
+    const own = new Int8Array(SIZE), seen = new Uint8Array(SIZE);
+    let sum = 0;
     for (const p of POINTS) {
-      if (b[p]) { own[p] = b[p] === 1 ? 1 : -1; sum += own[p]; continue; } if (seen[p]) continue;
-      const region = [p]; let touch = 0; seen[p] = 1; for (let i = 0; i < region.length; i++) for (let k = 0; k < 4; k++) { const o = region[i] + STEP[k]; if (b[o] === 0) { if (!seen[o]) { seen[o] = 1; region.push(o); } } else if (b[o] < 3) touch |= b[o]; }
-      const s = touch === 1 ? 1 : touch === 2 ? -1 : 0; for (const q of region) own[q] = s; sum += s * region.length;
+      if (seen[p]) continue;
+      const region = [p];
+      let touch = b[p];
+      seen[p] = 1;
+      if (!b[p]) for (const q of region) for (const o of NEAR[q]) {
+        if (b[o] === 0) { if (!seen[o]) { seen[o] = 1; region.push(o); } }
+        else if (b[o] !== 3) touch |= b[o];
+      }
+      const whose = [0, 1, -1, 0][touch];
+      for (const q of region) own[q] = whose;
+      sum += whose * region.length;
     }
     return { sum, own };
   }
-  let s = 1; const rnd = n => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) % n; };
-  const free = new Int32Array(SIZE), spare = new Uint8Array(SIZE), mine = new Int8Array(SIZE);
-  // Play a position out with quick, mostly random moves: take what hangs, save what can be saved, never fill an eye.
+
+  // A copy of the board without the dead stones, ready to be counted.
+  function lift(board, dead) { const b = board.slice(); for (const p of dead) b[p] = 0; return b; }
+
+  // Random numbers from a seed, so the same seed always thinks the same thoughts.
+  let s = 1;
+  const rnd = n => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) % n; };
+
+  // Plays a position out with quick moves: save what can be saved, take what hangs, else anywhere but
+  // an eye. Ends after two passes, or `longest` turns. first: which colour was first to play each point.
+  const free = new Int32Array(SIZE);
+  let frees = 0;
+  function refill(b) { frees = 0; for (const p of POINTS) if (!b[p]) free[frees++] = p; }
+  function reply(b, last, color, st) {
+    const near = NEAR[last];
+    for (let k = 4; k--;) if (b[near[k]] === color && liberties(b, near[k], 2) === 1) { const save = liberty; if (put(b, save, color, st) !== -1) return save; }
+    if (b[last] === 3 - color && liberties(b, last, 2) === 1) { const take = liberty; if (put(b, take, color, st) !== -1) return take; }
+    return 0;
+  }
+  function anywhere(b, color, st) {
+    while (frees) {
+      const j = rnd(frees), p = free[j];
+      free[j] = free[--frees];
+      if (!isEye(b, p, color) && put(b, p, color, st) !== -1) return p;
+    }
+    refill(b);                                             // a pass, after which every empty point is worth another look
+    return 0;
+  }
   function playout(b, color, st, last, first) {
-    let n = 0, passes = 0; for (const p of POINTS) if (!b[p]) free[n++] = p; const limit = N * N * 2.2;
-    for (let t = 0; t < limit && passes < 2; t++) {
-      let p = 0;
-      if (last && rnd(10) < 9) {
-        for (let k = 0; k < 4 && !p; k++) { const o = last + STEP[k]; if (b[o] === color && liberties(b, o, 2) === 1) { const save = liberty; if (put(b, save, color, st) >= 0) p = save; } }
-        if (!p && b[last] === 3 - color && liberties(b, last, 2) === 1) { const take = liberty; if (put(b, take, color, st) >= 0) p = take; }
-      }
-      if (!p && n) { const from = rnd(n); for (let i = 0; i < n; i++) { let j = from + i; if (j >= n) j -= n; const q = free[j]; if (b[q]) { free[j] = free[--n]; if (!n) break; i--; if (j >= n) continue; continue; } if (isEye(b, q, color)) continue; if (put(b, q, color, st) >= 0) { p = q; break; } } }
-      if (p) { passes = 0; if (!first[p]) first[p] = color; } else { passes++; st.ko = 0; }
-      if (t % 24 === 23) { n = 0; for (const q of POINTS) if (!b[q]) free[n++] = q; }     // captured points come back into play
-      last = p; color = 3 - color;
+    refill(b);
+    for (let turn = 0, passes = 0; turn < longest && passes < 2; turn++) {
+      const p = (rnd(10) && reply(b, last, color, st)) || anywhere(b, color, st);
+      if (p) { passes = 0; first[p] ||= color; } else { passes++; st.ko = 0; }
+      last = p;
+      color = 3 - color;
     }
   }
-  // Monte Carlo tree search. banned: points the game's own history forbids at the root (repeating a position).
-  function think({ board, color, ko = 0, last = 0, passed = false, komi, banned = [], moves = 0 }, { playouts, ms }, seed = 1) {
-    s = (seed | 0) || 1; const end = Date.now() + ms, root = { n: 0, kids: null }, b = new Uint8Array(SIZE), first = new Uint8Array(SIZE), own = new Float32Array(SIZE), no = new Set(banned); let runs = 0, blackWins = 0;
-    function expand(node, b, color, st, last, top) {
-      node.kids = []; let stones = 0; for (const p of POINTS) if (b[p]) stones++;
-      for (const p of POINTS) {
-        if (b[p] || p === st.ko || isEye(b, p, color) || (top && no.has(p))) continue;
-        spare.set(b); const trial = { ko: st.ko }; const took = put(spare, p, color, trial); if (took < 0) continue;
-        const x = p % W, y = (p / W) | 0, line = Math.min(x, y, N + 1 - x, N + 1 - y); let near = 0; for (let k = 0; k < 4; k++) if (b[p + STEP[k]] === 1 || b[p + STEP[k]] === 2) near = 1; for (let k = 0; k < 4; k++) if (b[p + DIAG[k]] === 1 || b[p + DIAG[k]] === 2) near = 1;
-        let prior = 0.5; if (!near && line === 1) prior -= 0.35; else if (!near && line === 2) prior -= 0.15; else if (!near && stones < N * 2 && (line === 3 || line === 4)) prior += 0.12;
-        if (last) { const d = Math.abs(x - last % W) + Math.abs(y - ((last / W) | 0)); if (d <= 2) prior += 0.1; else if (d <= 4) prior += 0.04; }
-        if (took) prior += 0.25; if (liberties(spare, p, 2) === 1) prior -= 0.3;
-        node.kids.push({ p, n: 0, w: 0, an: 12, aw: 12 * Math.max(0.05, Math.min(0.95, prior)), kids: null });
+
+  // The moves worth trying from a position, each with a first guess at how good it is.
+  const spare = new Uint8Array(SIZE), GUESS = 12;
+  function candidates(b, color, ko, last, banned) {
+    const kids = [], stones = POINTS.filter(p => b[p]).length;
+    for (const p of POINTS) {
+      if (isEye(b, p, color) || banned?.includes(p)) continue;
+      spare.set(b);
+      const took = put(spare, p, color, { ko });
+      if (took === -1) continue;
+      const x = p % W, y = Math.floor(p / W), line = Math.min(x, y, N + 1 - x, N + 1 - y);
+      let prior = 0.5;
+      if (![...NEAR[p], ...CORNERS[p]].some(o => b[o] === 1 || b[o] === 2)) prior += line === 1 ? -0.35 : line === 2 ? -0.15 : line < 5 && stones < N * 2 ? 0.12 : 0;
+      if (last) { const far = Math.abs(x - last % W) + Math.abs(y - Math.floor(last / W)); prior += far < 3 ? 0.1 : far < 5 ? 0.04 : 0; }
+      if (took) prior += 0.25;
+      if (liberties(spare, p, 2) === 1) prior -= 0.3;
+      kids.push({ p, n: 0, w: 0, an: GUESS, aw: GUESS * Math.max(0.05, prior), kids: null });
+    }
+    return kids;
+  }
+
+  // The computer's move, by Monte Carlo tree search: it plays the game out thousands of times and keeps
+  // to the moves that win most. Stops after `playouts` games or `ms` milliseconds.
+  //   banned: points that would repeat an earlier position. passed: the other side has just passed.
+  // own: who tends to end up with each point, from -1 white to 1 black. dead: stones that won't survive.
+  function think({ board, color, ko, last, passed, komi, banned, moves, playouts, ms }, seed) {
+    s = seed;
+    const end = now() + ms, own = new Float32Array(SIZE), b = new Uint8Array(SIZE), first = new Uint8Array(SIZE), root = { n: 0, kids: candidates(board, color, ko, last, banned) };
+    let runs = 0;
+    while (runs < playouts && (runs % 16 || now() < end)) {
+      b.set(board);
+      first.fill(0);
+      const st = {}, line = [root];
+      let node = root, side = color, prev = last;
+      while (node.kids?.length) {
+        const parent = node, eager = 0.12 * Math.sqrt(Math.log(parent.n + 1));
+        let top = -1;
+        node = parent.kids[0];
+        for (const k of parent.kids) {
+          const trust = Math.sqrt(500 / (3 * k.n + 500)), v = (k.n && (1 - trust) * k.w / k.n) + trust * k.aw / k.an + eager / Math.sqrt(k.n + 1);
+          if (v > top) { top = v; node = k; }
+        }
+        put(b, node.p, side, st);
+        first[node.p] ||= side;
+        line.push(node);
+        prev = node.p;
+        side = 3 - side;
+        if (node.n === 6) node.kids = candidates(b, side, st.ko, prev);
+      }
+      playout(b, side, st, prev, first);
+      const { sum, own: whose } = area(b), winner = Math.sign(sum - komi) === 1 ? 1 : 2;
+      for (const p of POINTS) own[p] += whose[p];
+      runs++;
+      side = color;
+      for (const at of line) {
+        at.n++;
+        if (winner !== side) at.w++;                       // counted for whoever moved here, the side before
+        if (at.kids) for (const k of at.kids) if (first[k.p] === side) { k.an++; if (winner === side) k.aw++; }
+        side = 3 - side;
       }
     }
-      while (runs < playouts && (runs & 15 || Date.now() < end)) {
-        b.set(board); const st = { ko }; let node = root, c = color, prev = last; const line = [root]; first.fill(0);
-        if (!root.kids) expand(root, b, c, st, prev, true); if (!root.kids.length) break;
-        const walk = [];
-        while (node.kids?.length) {
-          let best = null, top = -1; const bias = Math.sqrt(Math.log(node.n + 1));
-          for (const k of node.kids) { const beta = Math.sqrt(500 / (3 * k.n + 500)), v = (k.n ? (1 - beta) * k.w / k.n : 0) + (k.n ? beta : 1) * k.aw / k.an + 0.12 * bias / Math.sqrt(k.n + 1); if (v > top) { top = v; best = k; } }
-          if (put(b, best.p, c, st) < 0) { best.w = -1e6; best.n = 1e6; break; }
-          if (!first[best.p]) first[best.p] = c; walk.push([node, c]); node = best; line.push(node); prev = best.p; c = 3 - c; if (!node.kids && node.n >= 6) expand(node, b, c, st, prev, false);
-        }
-        const deep = c; playout(b, c, st, prev, first); owners(b, mine); let sum = 0; for (const p of POINTS) { sum += mine[p]; own[p] += mine[p]; } const black = sum > komi ? 1 : 0; blackWins += black; runs++;
-        let side = color; line[0].n++; for (let i = 1; i < line.length; i++) { line[i].n++; if ((side === BLACK) === (black === 1)) line[i].w++; side = 3 - side; }
-        for (const [at, who] of [...walk, ...(node.kids ? [[node, deep]] : [])]) { const won = (who === BLACK) === (black === 1); for (const k of at.kids) if (first[k.p] === who) { k.an++; if (won) k.aw++; } }
-      }
-    for (const p of POINTS) own[p] /= Math.max(1, runs);
-    const best = root.kids?.reduce((a, k) => k.n > (a?.n ?? -1) && k.n < 1e6 ? k : a, null), rate = best?.n ? best.w / best.n : 0, sign = color === BLACK ? 1 : -1;
+    for (const p of POINTS) own[p] /= runs || 1;
+    const best = root.kids.reduce((a, k) => k.n > a.n ? k : a, { p: 0, n: 0, w: 0 }), rate = best.w / (best.n || 1), dead = deadStones(board, own);
+    const ahead = Math.sign(area(lift(board, dead)).sum - komi) === 1 ? 1 : 2, open = new Set(root.kids.map(k => k.p));
     // Pass when nothing is left to play for, or when the other side has passed and the count is already won.
-    const settled = POINTS.every(p => board[p] || Math.abs(own[p]) > 0.8 || !root.kids?.some(k => k.p === p)), dead = runs ? deadStones(board, own) : [], now = (area(board, dead).sum - komi) * sign;
-    let move = best?.p ?? 0; if ((passed && now > 0 && moves > N) || (settled && moves > N * 2)) move = 0;
-    return { move, rate, own: [...own], runs, dead, resign: rate < 0.04 && runs > 300 && moves > N * N * 0.35 && !!best };
+    const settled = moves > N * 2 && POINTS.every(p => !open.has(p) || Math.trunc(own[p] * 1.25)), won = passed && moves > N && ahead === color;
+    return { move: settled || won ? 0 : best.p, rate, own: [...own], runs, dead, resign: best.n > 0 && Math.floor(rate * 25) === 0 && runs > 300 && moves > Math.floor(N * N * 0.35) };
   }
   // Whole groups the playouts nearly always lose.
-  function deadStones(board, own) { const dead = [], seen = new Set(); for (const p of POINTS) { if (!board[p] || seen.has(p)) continue; liberties(board, p, 999); const stones = [...group.slice(0, groupSize)], sign = board[p] === 1 ? 1 : -1; for (const q of stones) seen.add(q); if (stones.reduce((t, q) => t + own[q] * sign, 0) / stones.length < -0.35) dead.push(...stones); } return dead; }
-  const groupAt = (b, p) => { liberties(b, p, 999); return [...group.slice(0, groupSize)]; };
-  return { N, W, SIZE, POINTS, STEP, empty, put, liberties, groupAt, area, think, deadStones, key: b => POINTS.map(p => b[p]).join('') };
+  function deadStones(board, own) {
+    const groups = POINTS.filter(p => board[p]).map(p => groupAt(board, p)).filter((stones, i, all) => all.findIndex(o => o.includes(stones[0])) === i);
+    return groups.filter(stones => stones.reduce((sum, q) => sum + (board[q] === 1 ? own[q] : -own[q]), 0) / stones.length < -0.35).flat();
+  }
+  const key = b => POINTS.map(p => b[p]).join('');
+  return { N, W, POINTS, longest, empty, put, liberties, groupAt, isEye, area, lift, playout, candidates, think, deadStones, key };
 }
 
+// A game is its size and its list of moves; everything else follows from playing them through.
+// turn is 0 for black, 1 for white.
+const SIZES = [9, 13, 19], komiFor = size => size === 9 ? 6.5 : 7.5;
+const cores = {};
+const coreFor = size => cores[size] ??= goCore(size);
+
+function begin({ size, two, level, me }) {
+  const b = coreFor(size).empty();
+  return { size, two, level, me, list: [], b, st: { ko: 0 }, turn: 0, took: [0, 0], passes: 0, seen: new Set([coreFor(size).key(b)]), counting: null };
+}
+// What a stone at p would do, or why it can't go there: taken, ko, suicide or repeat.
+function trial(n, p, turn = n.turn) {
+  const core = coreFor(n.size), b = n.b.slice(), st = { ko: n.st.ko };
+  if (b[p]) return { why: 'taken' };
+  if (p === st.ko) return { why: 'ko' };
+  const took = core.put(b, p, turn + 1, st), key = core.key(b);
+  if (took < 0) return { why: 'suicide' };
+  return n.seen.has(key) ? { why: 'repeat' } : { b, st, took, key };
+}
+// Plays p, or passes if it is 0. False, with nothing changed, if it isn't allowed.
+function advance(n, p) {
+  if (p === 0) { n.passes++; n.st = { ko: 0 }; }
+  else {
+    const t = trial(n, p);
+    if (t.why) return false;
+    n.b = t.b;
+    n.st = t.st;
+    n.took[n.turn] += t.took;
+    n.seen.add(t.key);
+    n.passes = 0;
+  }
+  n.list.push(p);
+  n.turn = 1 - n.turn;
+  return true;
+}
+function replay(list, meta) { const n = begin(meta); return list.every(p => advance(n, p)) ? n : null; }
+// A saved game, checked move by move, or null if it isn't one worth going back to.
+function restore(saved) {
+  if (!SIZES.includes(saved?.size) || !Array.isArray(saved.list) || !saved.list.length) return null;
+  return replay(saved.list, { size: saved.size, two: saved.two ? 1 : 0, level: [0, 1, 2].includes(saved.level) ? saved.level : 1, me: saved.me ? 1 : 0 });
+}
+// How many moves are left after taking one back: against the computer, back to the player's own turn. -1 if there is nothing to take back.
+function undoTo(n) {
+  const back = n.list.length - 1;
+  return n.two || back % 2 === n.me ? back : back - 1 < 0 ? -1 : back - 1;
+}
+// Everything the computer needs to think about a game.
+const jobFor = n => ({ size: n.size, board: n.b, color: n.turn + 1, ko: n.st.ko, last: n.list.at(-1) ?? 0, passed: n.passes > 0, komi: komiFor(n.size), moves: n.list.length, banned: coreFor(n.size).POINTS.filter(p => trial(n, p).why === 'repeat') });
+// The count at the end: points for each side, whose each point is, who won, and by how much.
+function countUp(n, dead) {
+  const core = coreFor(n.size), { own } = core.area(core.lift(n.b, dead)), black = own.filter(o => o === 1).length, white = own.filter(o => o === -1).length + komiFor(n.size);
+  return { own, black, white, winner: Math.sign(black - white) === 1 ? 0 : 1, by: Math.abs(black - white) };
+}
 
 // ---- Glow, music and slow motion -----------------------------------------------------------------
 let composer = null, slow = 0;
@@ -401,7 +856,7 @@ function buildGlow(strength = 0.42, threshold = 0.72) {      // dark themes only
   composer.addPass(new THREE.RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new THREE.OutputPass());
 }
 function fitPixels() {                       // a big window on a dense screen draws at a little less than full density
-  const ratio = Math.min(devicePixelRatio, 2, Math.max(0.75, Math.sqrt(4.2e6 / (innerWidth * innerHeight)))); renderer.setPixelRatio(ratio); composer?.setPixelRatio(ratio); composer?.setSize(innerWidth, innerHeight);
+  const ratio = sharpness * Math.min(devicePixelRatio, 2, Math.max(0.75, Math.sqrt(4.2e6 / (innerWidth * innerHeight)))); renderer.setPixelRatio(ratio); composer?.setPixelRatio(ratio); composer?.setSize(innerWidth, innerHeight);
 }
 const shadows = moving => { renderer.shadowMap.autoUpdate = false; if (moving) renderer.shadowMap.needsUpdate = true; };
 // A quiet score made as it plays: a drone, a plucked harp wandering a mode, a drum when things are tense.
@@ -409,7 +864,7 @@ const score_ = { bus: null, next: 0, beat: 0, at: 4 };
 function pluck(t, freq, length, volume, type = 'triangle') { const o = _audio.createOscillator(), v = _audio.createGain(); o.type = type; o.frequency.value = freq; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(volume, t + 0.012); if (type === 'sine') v.gain.linearRampToValueAtTime(0, t + length); else v.gain.exponentialRampToValueAtTime(0.0001, t + length); o.connect(v).connect(score_.bus); o.start(t); o.stop(t + length); }
 function music(root, mode, tense, on) {
   if (!_audio || _audio.state !== 'running') return;
-  if (!score_.bus) { const bus = score_.bus = _audio.createGain(), echo = _audio.createDelay(1), back = _audio.createGain(); echo.delayTime.value = 0.42; back.gain.value = 0.34; bus.gain.value = 0; bus.connect(_audio.destination); bus.connect(echo); echo.connect(back).connect(echo); back.connect(_audio.destination); }
+  if (!score_.bus) { const bus = score_.bus = _audio.createGain(), echo = _audio.createDelay(1), back = _audio.createGain(); echo.delayTime.value = 0.42; back.gain.value = 0.34; bus.gain.value = 0; bus.connect(speakers()); bus.connect(echo); echo.connect(back).connect(echo); back.connect(speakers()); }
   const loud = _muted || !on ? 0 : 1; if (loud !== score_.loud) { score_.loud = loud; score_.bus.gain.cancelScheduledValues(0); score_.bus.gain.setTargetAtTime(loud, _audio.currentTime, 0.25); }   // only on a change: a fade restarted every frame never rises
   if (!loud) { score_.next = 0; return; }
   const now = _audio.currentTime, pulse = tense ? 0.29 : 0.4; if (score_.next < now) score_.next = now + 0.05;
@@ -438,9 +893,6 @@ function fuse(group, keep = new Set()) {
   for (const c of gone) c.removeFromParent(); group.add(...made); return group;
 }
 const scrap = group => { scene.remove(group); group.traverse(o => { if (o.userData.fused) o.geometry.dispose(); }); };
-
-const START = { size: 0 }, SIDES = ['Black', 'White'], SIZES = [9, 13, 19], LEVEL_SAYS = ['Plays quickly and misses a lot', 'Reads a little before each move', 'Takes about four seconds to read. Strongest on the small board'];
-
 // ---- The table, the thinker and the screens, shared by the board games ----------------------------
 const { clamp, damp } = THREE.MathUtils, DARK = PALETTE.mode !== 'light';
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
@@ -456,6 +908,7 @@ function grain(x, size, color, lines = 90) {
 }
 const flames = []; let motes, cursor, clock = 0;
 function buildTable(radius) {
+  for (const [n, color] of SIDE_CSS.entries()) { const s = document.createElement('style'); s.textContent = `#turn[data-side="${n}"] { --side: ${color}; }`; document.head.append(s); }
   const top = mix(WOOD, DARK ? PALETTE.background : PALETTE.muted, DARK ? 0.62 : 0.35), wood = new THREE.MeshStandardMaterial({ map: canvasTexture(1024, (x, s) => { grain(x, s, top, 170); x.fillStyle = '#000'; for (let i = 1; i < 6; i++) { x.globalAlpha = 0.3; x.fillRect(0, i * s / 6, s, 2.5); } }), roughness: 0.85 });
   const t = put(scene, new THREE.CylinderGeometry(radius, radius * 0.97, 0.5, 72), wood, 0, -0.75, 0); t.castShadow = false;
   const rim = put(scene, new THREE.TorusGeometry(radius, 0.13, 10, 90), matte(mix(top, '#000000', 0.25)), 0, -0.6, 0); rim.rotation.x = Math.PI / 2;
@@ -467,7 +920,7 @@ function candle(x, z, height) {
   const f = put(scene, new THREE.SphereGeometry(0.1, 14, 12), glowing(mix(PALETTE.yellow, PALETTE.orange, 0.35)), x, -0.36 + height + 0.2, z, false); f.scale.y = 2; flames.push(f);
   const l = new THREE.PointLight(PALETTE.orange, DARK ? 14 : 3, 12); l.position.set(x, height + 0.6, z); scene.add(l);
 }
-function drawTable(dt) { clock += dt; flames.forEach((f, i) => { f.scale.y = 2 + 0.25 * Math.sin(clock * 9 + i * 2) + 0.15 * Math.sin(clock * 23); f.scale.x = 1 + 0.08 * Math.sin(clock * 13 + i); }); const p = motes.geometry.attributes.position; for (let i = 0; i < 60; i++) p.setY(i, (p.getY(i) + dt * (0.08 + i % 5 * 0.02)) % 6); p.needsUpdate = true; }
+function drawTable(dt) { if (calm()) return; clock += dt; flames.forEach((f, i) => { f.scale.y = 2 + 0.25 * Math.sin(clock * 9 + i * 2) + 0.15 * Math.sin(clock * 23); f.scale.x = 1 + 0.08 * Math.sin(clock * 13 + i); }); const p = motes.geometry.attributes.position; for (let i = 0; i < 60; i++) p.setY(i, (p.getY(i) + dt * (0.08 + i % 5 * 0.02)) % 6); p.needsUpdate = true; }
 
 // Scenes play one after another and hold the rules up until they finish.
 let scenes = [];
@@ -477,20 +930,21 @@ function runScenes(dt) { while (scenes.length && dt > 0) { const s = scenes[0], 
 // The computer thinks in a thread of its own, so nothing on the table ever stutters. If it can't have one, it thinks here, briefly.
 let thread = null, asked = 0, waiting = null, answer = null;
 function ask(job, done) {
-  hush(); const id = ++asked; waiting = done; const since = performance.now(), take = result => { if (id !== asked) return; const f = waiting; waiting = null; answer = { f, result, at: since + 500 }; }, here = () => setTimeout(() => { if (id === asked) take(work({ ...job, brief: true })); }, 60);
-  if (thread === null) try { thread = new Worker(URL.createObjectURL(new Blob([threadSource() + '\nonmessage = e => postMessage({ id: e.data.id, result: work(e.data.job) });'], { type: 'text/javascript' }))); } catch { thread = false; }
-  if (!thread) return here(); thread.onmessage = e => { if (e.data.id === id) take(e.data.result); }; thread.onerror = e => { e.preventDefault?.(); thread = false; here(); }; thread.postMessage({ id, job });
+  hush(); const id = ++asked; waiting = done; const since = performance.now(), take = result => { if (id !== asked) return; log('info', 'thought', { ms: Math.round(performance.now() - since), depth: result.depth, runs: result.runs }); const f = waiting; waiting = null; answer = { f, result, at: since + 500 }; }, here = () => setTimeout(() => { if (id === asked) take(work({ ...job, brief: true })); }, 60);
+  if (thread === null) try { thread = new Worker(URL.createObjectURL(new Blob([threadSource() + '\nonmessage = e => postMessage({ id: e.data.id, result: work(e.data.job) });'], { type: 'text/javascript' }))); } catch { thread = false; log('warn', 'no thread'); }
+  if (!thread) return here(); thread.onmessage = e => { if (e.data.id === id) take(e.data.result); }; thread.onerror = e => { e.preventDefault?.(); log('error', 'thread', { message: e.message }); thread = false; here(); }; thread.postMessage({ id, job });
 }
 function hush() { asked++; answer = null; if (waiting) { waiting = null; if (thread) { thread.terminate(); thread = null; } } }
 function hear() { if (answer && !scenes.length && performance.now() >= answer.at) { const { f, result } = answer; answer = null; f(result); } }
 
+const LEVELS = ['gentle', 'even', 'hard'], LEVEL_NAMES = LEVELS.map(l => say(l)), SIDES = [say('side0'), say('side1')], winsTitle = side => say('wins', { who: SIDES[side].toLocaleUpperCase(LANG) });
 // Choices on the title screen, remembered for next time.
-const opt = { two: 0, level: 1, side: 0, ...START, ...saved.get('options', {}) }, tally = saved.get('tally', {}); let fresh = false;
-const goodRow = (id, names, at, act) => $(id).replaceChildren(...names.map((name, n) => { const b = document.createElement('button'); b.textContent = name; b.classList.toggle('on', n === at); b.onclick = e => { e.stopPropagation(); act(n); }; return b; }));
+const opt = { two: 0, level: 1, side: 0, size: 0, ...saved.get('options', {}) }, tally = saved.get('tally', {}); let fresh = false;
+function goodRow(id, names, at, act) { while ($(id).children.length < names.length) $(id).append(document.createElement('button')); names.forEach((name, n) => { const b = $(id).children[n]; b.textContent = name; b.classList.toggle('on', n === at); b.setAttribute('aria-pressed', n === at); b.onclick = () => act(n); }); }
 function choose(key, value) { opt[key] = value; saved.set('options', opt); fresh = true; reset(); sound(420 + value * 90, 0.07, 'triangle', 480 + value * 90, 0.12); }
 function showChoices(waitingGame) {
-  goodRow('who', ['1 Computer', '2 Two players'], opt.two, n => choose('two', n)); goodRow('levels', ['Gentle', 'Even', 'Hard'], opt.level, n => choose('level', n)); goodRow('sides', SIDES.map((s, n) => `${s} ${n ? 'goes second' : 'goes first'}`), opt.side, n => choose('side', n)); showExtra();
-  $('levels').hidden = $('sides').hidden = !!opt.two; $('resume').hidden = !waitingGame; $('begin').hidden = !!waitingGame; const t = tally[tallyKey()]; $('tally').textContent = opt.two ? 'Take turns at the same keyboard and mouse' : t ? `Against this level: won ${t[0]}, lost ${t[1]}${t[2] ? `, drew ${t[2]}` : ''}` : LEVEL_SAYS[opt.level];
+  goodRow('who', [say('solo'), say('pair')], opt.two, n => choose('two', n)); goodRow('levels', LEVEL_NAMES, opt.level, n => choose('level', n)); goodRow('sides', SIDES.map((who, n) => say(n ? 'goesSecond' : 'goesFirst', { who })), opt.side, n => choose('side', n)); showExtra();
+  $('levels').hidden = $('sides').hidden = !!opt.two; $('resume').hidden = !waitingGame; $('begin').hidden = !!waitingGame; const t = tally[tallyKey()]; $('tally').textContent = opt.two ? say('sharedSays') : t ? say(t[2] ? 'tallyDrawn' : 'tally', { won: t[0], lost: t[1], drew: t[2] ?? 0 }) : say(`${LEVELS[opt.level]}Says`);
 }
 function screenInput(key) {
   if (key === 'Digit1' || key === 'Digit2') return choose('two', +key[5] - 1), true;
@@ -502,17 +956,17 @@ saved.remove_ = key => { if (!FIXED_SEED) saved.remove(key); };
 const savedGame = () => FIXED_SEED ? null : goodSave(saved.get('state', null));
 // result: 1 I won, -1 I lost, 0 drawn
 function finish(result, title, detail) { hush(); saved.remove_('state'); if (!g.two) { const t = tally[tallyKey()] ??= [0, 0, 0]; t[result > 0 ? 0 : result < 0 ? 1 : 2]++; if (!FIXED_SEED) saved.set('tally', tally); } endRound(result >= 0, { title, detail }); if (result > 0) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => sound(f, 0.3, 'triangle', f, 0.13), i * 110)); else sound(330, 0.5, 'triangle', 220, 0.14); }
-let heraldTimer = 0; function herald(text, seconds = 1.4) { $('herald').textContent = text; $('herald').classList.add('show'); heraldTimer = seconds; }
+let heraldTimer = 0; function herald(text, seconds = 1.4) { tell(text); $('herald').textContent = text; $('herald').classList.add('show'); heraldTimer = seconds; }
+$('yield').onclick = resign; for (const id of ['hint', 'undo', 'pass', 'estimate']) if ($(id)) $(id).onclick = () => _stepPressed.add(ACTIONS[id][0]);
 const lastPointer = new THREE.Vector2(); const pointerMoved = () => { if (lastPointer.equals(pointer)) return false; lastPointer.copy(pointer); return true; };
-addEventListener('keydown', e => { if (state === 'paused' && e.key.toLowerCase() === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey) resign(); }); 
-function resign() { show('playing'); hush(); scenes = []; layout(); const loser = g.two ? g.turn : g.me, name = SIDES[loser]; finish(g.two ? 1 : -1, g.two ? `${SIDES[1 - loser].toUpperCase()} WINS` : 'YOU RESIGNED', `${name} resigned`); }
-
+addEventListener('keydown', e => { if (state === 'paused' && e.key.toLowerCase() === 'g' && !e.repeat && !e.ctrlKey && !e.metaKey) resign(); }); 
+function resign() { show('playing'); hush(); scenes = []; layout(); const loser = g.two ? g.turn : g.me, name = SIDES[loser]; finish(g.two ? 1 : -1, g.two ? winsTitle(1 - loser) : say('resigned'), say('gaveUp', { who: name })); }
 // ---- Go ------------------------------------------------------------------------------------------
-const tallyKey = () => `${opt.size}-${opt.level}`, showExtra = () => goodRow('sizes', SIZES.map(n => `${n} × ${n}`), opt.size, n => choose('size', n));
+const SIDE_CSS = ['#' + INK.getHexString(), '#' + PALE.getHexString()], tallyKey = () => `${opt.size}-${opt.level}`, showExtra = () => goodRow('sizes', SIZES.map(n => `${n} × ${n}`), opt.size, n => choose('size', n));
 const extraInput = key => { if (key !== 'ArrowUp' && key !== 'ArrowDown') return false; choose('size', clamp(opt.size + (key === 'ArrowUp' ? 1 : -1), 0, 2)); return true; };
-const cores = {}, coreFor = n => cores[n] ??= goCore(n); function work(job) { return coreFor(job.size).think(job, job.brief ? { playouts: job.playouts, ms: 120 } : job, job.seed); }
+function work(job) { return coreFor(job.size).think(job.brief ? { ...job, ms: 120 } : job, job.seed); }
 const threadSource = () => `${goCore}\nconst cores = {}, coreFor = n => cores[n] ??= goCore(n);\n${work}`;
-const EFFORT = [{ playouts: 90, ms: 1500 }, { playouts: 1500, ms: 2500 }, { playouts: 1e9, ms: 4000 }], komiFor = n => n === 9 ? 6.5 : 7.5;
+const EFFORT = [{ playouts: 90, ms: 1500 }, { playouts: 1500, ms: 2500 }, { playouts: 1e9, ms: 4000 }];
 let g = null, core, at = { x: 5, y: 5 }, board = null, stones, ghost, ringMark, lands, hintMark, markBox, drop = null, gone = [], marks = null, hint = null, estimate = false, dirty = true, bowls = [];
 const T4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), last = a => a[a.length - 1], cell = () => 9.4 / (g.size + 0.4), spot = p => [(p % core.W - (g.size + 1) / 2) * cell(), (Math.floor(p / core.W) - (g.size + 1) / 2) * cell()], here = () => at.y * core.W + at.x;
 let stoneM;
@@ -532,73 +986,77 @@ function buildBoard() {
   put(board, new THREE.BoxGeometry(9.8, 0.5, 9.8), matte(mix(WOOD, '#000000', 0.25)), 0, -0.255, 0); const face = put(board, new THREE.PlaneGeometry(9.8, 9.8), new THREE.MeshStandardMaterial({ map: top, roughness: 0.6 }), 0, 0, 0); face.rotation.x = -Math.PI / 2; face.castShadow = false;
 }
 function resized() { fitCamera(14.2, 10.2, { tilt: 1.08, target: [0, 0, 0.1], margin: 0.87 }); fitPixels(); shadows(true); }
-// The game is its list of moves (0 is a pass); everything else follows from playing them through.
-function begin(meta) { core = coreFor(meta.size); return { ...meta, list: [], b: core.empty(), st: { ko: 0 }, turn: 0, took: [0, 0], passes: 0, seen: new Set([core.key(core.empty())]), counting: null }; }
-// What a stone at p would do, or why it can't go there.
-function trial(n, p) { if (n.b[p]) return { why: 'That point is taken' }; const b = n.b.slice(), st = { ko: n.st.ko }; if (p === st.ko) return { why: 'Ko: play elsewhere first' }; const took = core.put(b, p, n.turn + 1, st); if (took < 0) return { why: 'That stone would have no liberties' }; const key = core.key(b); return n.seen.has(key) ? { why: 'That repeats an earlier position' } : { b, st, took, key }; }
-function advance(n, p) { if (!p) { n.passes++; n.st = { ko: 0 }; } else { const t = trial(n, p); if (t.why) return false; n.b = t.b; n.st = t.st; n.took[n.turn] += t.took; n.seen.add(t.key); n.passes = 0; } n.list.push(p); n.turn = 1 - n.turn; return true; }
-function replay(list, meta) { const n = begin(meta); for (const p of list) if (!advance(n, p)) return null; return n; }
 const meta = () => ({ size: g.size, two: g.two, level: g.level, me: g.me });
-function goodSave(s) { try { if (!s || !SIZES.includes(s.size) || !Array.isArray(s.list) || !s.list.length || s.list.some(p => p && !coreFor(s.size).POINTS.includes(p))) return null; return replay(s.list, { size: s.size, two: s.two ? 1 : 0, level: clamp(s.level | 0, 0, 2), me: s.me ? 1 : 0 }); } catch { return null; } }
+const goodSave = restore;
 const keep = () => { if (!FIXED_SEED) saved.set('state', { ...meta(), list: g.list }); };
 function layout() { drop = null; gone = []; dirty = true; }
 function reset() { hush(); scenes = []; const old = savedGame(), fresh_ = begin({ size: SIZES[clamp(opt.size | 0, 0, 2)], two: opt.two, level: opt.level, me: opt.side }); g = (!fresh && old) || fresh_; core = coreFor(g.size); fresh = false; score = 0; hint = marks = null; estimate = false; at = { x: (g.size + 1) / 2, y: (g.size + 1) / 2 }; lastPointer.copy(pointer); buildBoard(); layout(); showChoices(old); if (g.passes > 1) count(); }
 const mine = () => g.two || g.turn === g.me || !!g.counting;
 function commit(p) {
   const before = g.b, turn = g.turn; if (!advance(g, p)) return false; hint = marks = null; estimate = false; keep(); dirty = true;
-  if (!p) { sound(300, 0.18, 'triangle', 240, 0.12); herald(`${SIDES[turn]} passes`); if (g.passes > 1) step(0.6, null, count); else step(0.3); return true; }
-  const lost = core.POINTS.filter(q => before[q] && !g.b[q]); drop = { p, y: 1 }; for (const q of lost) gone.push({ q, color: before[q], t: 0, wait: true });
+  if (!p) { sound(300, 0.18, 'triangle', 240, 0.12); herald(say('passes', { who: SIDES[turn] })); if (g.passes > 1) step(0.6, null, count); else step(0.3); return true; }
+  const lost = core.POINTS.filter(q => before[q] && !g.b[q]); tell(say(lost.length ? 'took' : 'placed', { who: SIDES[turn], at: name(p), n: lost.length })); drop = { p, y: 1 }; for (const q of lost) gone.push({ q, color: before[q], t: 0, wait: true });
   step(0.14, k => { drop.y = 1 - k * k; dirty = true; }, () => { drop = null; dirty = true; noise(0.045, 0.45, 2600); sound(900, 0.035, 'triangle', 500, 0.16); for (const s of gone) s.wait = false; if (lost.length) { shake = Math.min(0.3, 0.08 + lost.length * 0.03); lost.slice(0, 7).forEach((_, i) => setTimeout(() => sound(420 + i * 70, 0.09, 'triangle', 420 + i * 70, 0.1), 50 + i * 45)); } }); step(lost.length ? 0.3 : 0.04); return true;
 }
 // Two passes end the play. The computer marks the stones it thinks are dead, and the players may change its mind.
-const job = (color, effort) => ({ size: g.size, board: g.b, color, ko: g.st.ko, last: last(g.list) ?? 0, passed: g.passes > 0, komi: komiFor(g.size), moves: g.list.length, banned: core.POINTS.filter(p => !g.b[p] && !!trial({ ...g, turn: color - 1 }, p).why), seed: 1 + Math.floor(random() * 1e9), ...effort });
-function count() { g.counting = { dead: null }; ask({ ...job(g.turn + 1, { playouts: 1200, ms: 1800 }), passed: false }, r => { g.counting.dead = new Set(r.dead); tallyUp(); }); }
-function tallyUp() { const a = core.area(g.b, [...g.counting.dead]), black = core.POINTS.filter(p => a.own[p] > 0).length, white = core.POINTS.filter(p => a.own[p] < 0).length + komiFor(g.size); g.counting.score = [black, white]; marks = a.own; dirty = true; }
-function settle() { const [b, w] = g.counting.score, winner = b > w ? 0 : 1; finish(g.two || winner === g.me ? 1 : -1, g.two ? `${SIDES[winner].toUpperCase()} WINS` : winner === g.me ? 'VICTORY' : 'DEFEAT', `Black ${b}, White ${w}. ${SIDES[winner]} wins by ${Math.abs(b - w)}`); }
+const job = effort => ({ ...jobFor(g), seed: 1 + Math.floor(random() * 1e9), ...effort });
+function count() { g.counting = { dead: null }; ask({ ...job({ playouts: 1200, ms: 1800 }), passed: false }, r => { g.counting.dead = new Set(r.dead); tallyUp(); }); }
+function tallyUp() { g.counting.score = countUp(g, [...g.counting.dead]); marks = g.counting.score.own; dirty = true; }
+function settle() { const { black, white, winner, by } = g.counting.score; finish(g.two || winner === g.me ? 1 : -1, g.two ? winsTitle(winner) : say(winner === g.me ? 'victory' : 'defeat'), say('result', { a: SIDES[0], x: tenth(black), b: SIDES[1], y: tenth(white), who: SIDES[winner], by: tenth(by) })); }
 function press(p) {
   if (g.counting) { if (!g.counting.dead || !g.b[p]) return; const group = core.groupAt(g.b, p), dead = g.counting.dead, was = dead.has(p); for (const q of group) was ? dead.delete(q) : dead.add(q); tallyUp(); sound(was ? 520 : 330, 0.08, 'triangle', was ? 640 : 260, 0.12); return; }
-  const t = trial(g, p); if (t.why) { herald(t.why); sound(150, 0.09, 'triangle', 110, 0.12); return; } commit(p);
+  const t = trial(g, p); if (t.why) { herald(say(t.why)); urge(say(t.why)); sound(150, 0.09, 'triangle', 110, 0.12); return; } commit(p);
 }
-function undo() { let n = g.list.length; if (!n || (!g.two && g.me === 1 && n < 2)) return void sound(150, 0.09, 'triangle', 110, 0.12); hush(); scenes = []; n--; if (!g.two) while (n > 0 && n % 2 !== g.me) n--; g = replay(g.list.slice(0, n), meta()); hint = marks = null; estimate = false; layout(); if (g.list.length) keep(); else saved.remove_('state'); sound(400, 0.1, 'triangle', 280, 0.12); }
-function askHint() { if (waiting || answer) return; ask(job(g.turn + 1, EFFORT[1]), r => { hint = r.move || null; if (hint) at = { x: hint % core.W, y: Math.floor(hint / core.W) }; else herald('Nothing left to gain: pass'); sound(880, 0.1, 'triangle', 990, 0.1); }); }
-function askEstimate() { if (estimate) { estimate = false; marks = null; dirty = true; return; } if (waiting || answer) return; ask(job(g.turn + 1, EFFORT[1]), r => { estimate = true; marks = r.own.map((v, p) => v > 0.45 ? 1 : v < -0.45 ? -1 : 0); let lead = -komiFor(g.size); for (const p of core.POINTS) lead += r.own[p]; herald(`${lead > 0 ? 'Black' : 'White'} looks about ${Math.max(1, Math.round(Math.abs(lead)))} ahead`, 2.6); dirty = true; }); }
+function undo() { const n = undoTo(g); if (n < 0) return void sound(150, 0.09, 'triangle', 110, 0.12); hush(); scenes = []; g = replay(g.list.slice(0, n), meta()); hint = marks = null; estimate = false; layout(); if (g.list.length) keep(); else saved.remove_('state'); sound(400, 0.1, 'triangle', 280, 0.12); }
+function askHint() { if (waiting || answer) return; ask(job(EFFORT[1]), r => { hint = r.move || null; if (hint) at = { x: hint % core.W, y: Math.floor(hint / core.W) }; else herald(say('nothingLeft')); sound(880, 0.1, 'triangle', 990, 0.1); }); }
+function askEstimate() { if (estimate) { estimate = false; marks = null; dirty = true; return; } if (waiting || answer) return; ask(job(EFFORT[1]), r => { estimate = true; marks = r.own.map((v, p) => v > 0.45 ? 1 : v < -0.45 ? -1 : 0); let lead = -komiFor(g.size); for (const p of core.POINTS) lead += r.own[p]; herald(say('ahead', { who: SIDES[lead > 0 ? 0 : 1], n: Math.max(1, Math.round(Math.abs(lead))) }), 2.6); dirty = true; }); }
 function pass() { if (g.counting) { if (g.counting.dead) settle(); } else commit(0); }
 function update(dt) {
-  runScenes(dt); if (state !== 'playing') return; if (wasPressed('undo')) return undo(); hear(); if (scenes.length || state !== 'playing') return;
-  if (!mine()) { if (!waiting && !answer) ask(job(g.turn + 1, EFFORT[g.level]), r => { if (r.resign) finish(1, 'VICTORY', `${SIDES[g.turn]} resigns after ${g.list.length} moves`); else if (!commit(r.move)) commit(0); }); return; }
+  runScenes(dt); if (state !== 'playing') return; if (wasPressed('info')) return urge(standing()); if (wasPressed('undo')) return undo(); hear(); if (scenes.length || state !== 'playing') return;
+  if (!mine()) { if (!waiting && !answer) ask(job(EFFORT[g.level]), r => { if (r.resign) finish(1, say('victory'), say('givesUp', { who: SIDES[g.turn], n: g.list.length })); else if (!commit(r.move)) commit(0); }); return; }
   if (wasPressed('pass')) return pass(); if (!g.counting && wasPressed('hint')) return askHint(); if (!g.counting && wasPressed('estimate')) return askEstimate();
   const dx = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0), dy = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0); if (dx || dy) { at = { x: clamp(at.x + dx, 1, g.size), y: clamp(at.y + dy, 1, g.size) }; sound(300, 0.02, 'triangle', 300, 0.04); }
   const click = wasClicked(0); if (pointerMoved() || click) { const p = pickPlane(0.05); if (p) { const x = Math.round(p.x / cell() + (g.size + 1) / 2), y = Math.round(p.z / cell() + (g.size + 1) / 2); if (x > 0 && y > 0 && x <= g.size && y <= g.size) { at = { x, y }; if (click) press(here()); } } } else if (wasPressed('action')) press(here());
 }
+// The points as buttons for a screen reader, named as Go players do: a letter, without I, and a number from the bottom.
+let told = '', counts = false; const tenth = n => new Intl.NumberFormat(LANG).format(n), name = p => 'ABCDEFGHJKLMNOPQRST'[p % core.W - 1] + (g.size + 1 - Math.floor(p / core.W));
+const standing = () => [$('turn').textContent, $('count').textContent, ...[1, 2].map(s => say('stand', { who: SIDES[s - 1], list: core.POINTS.filter(p => g.b[p] === s).map(name).join(', ') || '0' }))].join('. ');
+function readOut() {
+  const at_ = here(), label = p => { if (!g.b[p]) return `${name(p)}, ${say('empty')}`; const dead = g.counting?.dead?.has(p), text = `${name(p)}, ${SIDES[g.b[p] - 1]}`; return dead ? `${text}, ${say('dead')}` : p === at_ ? `${text}, ${say('group', { n: core.groupAt(g.b, p).length })}, ${say('liberties', { n: core.liberties(g.b, p, 999) })}` : text; };
+  mirror(say('board'), core.POINTS.map(label), core.POINTS.indexOf(at_), i => { if (state !== 'playing' || !mine() || scenes.length) return; const p = core.POINTS[i]; at = { x: p % core.W, y: Math.floor(p / core.W) }; press(p); });
+}
+const resting = () => state === 'playing' && !dirty && !scenes.length && !gone.length;
 function drawStones() {
   const n = [0, 0], c = cell(), dead = g.counting?.dead, place = (side, p, y, s) => { const [x, z] = spot(p); T4.compose(V.set(x, y + 0.2 * c * s, z), Q, SC.setScalar(c * s)); stones[side].setMatrixAt(n[side]++, T4); };
   for (const p of core.POINTS) if (g.b[p]) place(g.b[p] - 1, p, drop?.p === p ? drop.y : 0, dead?.has(p) ? 0.55 : 1); for (const s of gone) place(s.color - 1, s.q, s.wait ? 0 : s.t * 1.6, 1 - s.t);
   g.took.forEach((k, side) => { for (let i = 0; i < Math.min(k, 28); i++) { const [x, z] = bowls[side], a = i * 2.4, r = 0.13 * Math.sqrt(i); T4.compose(V.set(x + Math.cos(a) * r, -0.26 + (28 - i) * 0.005, z + Math.sin(a) * r), Q, SC.setScalar(0.5)); stones[1 - side].setMatrixAt(n[1 - side]++, T4); } });
   stones.forEach((s, i) => { s.count = n[i]; s.instanceMatrix.needsUpdate = true; }); const m = [0, 0]; if (marks) for (const p of core.POINTS) { const o = marks[p]; if (!o || (g.b[p] && !dead?.has(p) && (g.b[p] === 1) === o > 0)) continue; const [x, z] = spot(p), side = o > 0 ? 0 : 1; T4.compose(V.set(x, g.b[p] ? 0.45 * c : 0.03, z), Q, SC.set(c, 1, c)); lands[side].setMatrixAt(m[side]++, T4); } lands.forEach((s, i) => { s.count = m[i]; s.instanceMatrix.needsUpdate = true; });
 }
+let heard = '';                            // whose turn was last read out
 function draw(dt) {
   drawTable(dt); if (state !== 'paused' && gone.length) { for (const s of gone) if (!s.wait) s.t = Math.min(1, s.t + dt * 3.2); gone = gone.filter(s => s.t < 1); dirty = true; } if (dirty) { drawStones(); dirty = false; shadows(true); } else shadows(false);
   const playing = state === 'playing', idle = playing && mine() && !scenes.length, c = cell(), p = here(), [x, z] = spot(p), pulse = 0.5 + 0.5 * Math.sin(clock * 5); music(98, [0, 2, 4, 7, 9], false, playing || state === 'title');
   ghost.forEach((s, side) => { s.visible = idle && !g.counting && side === g.turn && !g.b[p]; s.position.set(x, 0.2 * c, z); s.scale.setScalar(c); }); markBox.visible = idle; markBox.position.set(damp(markBox.position.x, x, 32, dt), g.b[p] ? 0.42 * c : 0.02, damp(markBox.position.z, z, 32, dt)); markBox.scale.setScalar(c);
   const l = last(g.list); ringMark.visible = !!l && !scenes.length && !g.counting; if (l) { const [a, b] = spot(l); ringMark.position.set(a, 0.405 * c, b); ringMark.scale.setScalar(c); } hintMark.visible = !!hint && idle; if (hint) { const [a, b] = spot(hint); hintMark.position.set(a, 0.43 * c, b); hintMark.scale.setScalar(c * (1 + 0.15 * pulse)); }
-  document.body.classList.toggle('playing', playing); if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show'); const say = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
-  const name = SIDES[g.turn], ct = g.counting; say('turn', ct ? 'Counting' : g.two ? `${name} to play` : mine() ? `Your move, ${name.toLowerCase()}` : `${name} is thinking`); $('turn').dataset.side = ct ? '' : g.turn; say('count', ct?.score ? `Black ${ct.score[0]} · White ${ct.score[1]}` : `Taken: Black ${g.took[0]} · White ${g.took[1]}`); say('foe', g.two ? 'Two players' : ['Gentle', 'Even', 'Hard'][g.level]);
-  let tip = ''; if (ct) tip = ct.dead ? 'Pick a group to mark it dead or alive' : 'Counting the board'; else if (waiting && mine()) tip = 'Reading the board'; else if (idle && g.b[p]) { const libs = core.liberties(g.b, p, 999), size = core.groupAt(g.b, p).length; tip = `${size === 1 ? 'Stone' : `Group of ${size}`}, ${libs} ${libs === 1 ? 'liberty: about to be taken' : 'liberties'}`; } say('tip', tip);
-  $('pass').firstChild.textContent = ct ? 'Agree ' : 'Pass '; $('hint').disabled = $('estimate').disabled = !!ct || !mine(); $('pass').disabled = !idle || (ct && !ct.dead);
+  document.body.classList.toggle('playing', playing); if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show');
+  const ct = g.counting; const whose = ct ? say('counting') : say(g.two ? 'turnOf' : mine() ? 'yourTurn' : 'thinks', { who: SIDES[g.turn] }); put_('turn', whose); if (!playing) heard = ''; else if (heard !== whose) { heard = whose; tell(whose); } $('turn').dataset.side = ct ? '' : g.turn; put_('count', ct?.score ? say('points', { a: SIDES[0], x: tenth(ct.score.black), b: SIDES[1], y: tenth(ct.score.white) }) : say('taken2', { a: SIDES[0], x: g.took[0], b: SIDES[1], y: g.took[1] })); put_('foe', g.two ? say('twoPlayers') : LEVEL_NAMES[g.level]);
+  let tip = ''; if (ct) tip = say(ct.dead ? 'tipDead' : 'tipCount'); else if (waiting && mine()) tip = say('tipReads'); else if (idle && g.b[p]) { const libs = core.liberties(g.b, p, 999), size = core.groupAt(g.b, p).length; tip = [say('group', { n: size }), say('liberties', { n: libs })].join(', '); } put_('tip', tip);
+  if (counts !== !!ct) { counts = !!ct; fill($('pass'), ct ? 'agree' : 'pass'); } const now = [g.list.length, g.b.join(''), at.x, at.y, idle, ct?.dead?.size].join(); if (now !== told) { told = now; readOut(); } $('hint').disabled = $('estimate').disabled = !!ct || !mine(); $('pass').disabled = !idle || (ct && !ct.dead);
 }
-
 // =============================================================================
-// THE FRAME, PART TWO: screens, rounds and the loop. Keep it.
+// THE FRAME, PART TWO: screens, rounds and the loop. The same in every one of these games.
 // =============================================================================
 $('best').textContent = best === null ? '—' : formatScore(best);
 
 function show(next) {
+  if (state !== next) log('info', 'screen', next);
   state = next;
-  for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+  for (const id of SCREENS) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+  _attend();
 }
 
 function startRound() {
-  reset();
+  reset(); log('info', 'round', { seed: FIXED_SEED });
   _stepPressed.clear();               // the key that started the round is not its first move
   _stepClicks.clear();
   show('playing');
@@ -609,16 +1067,15 @@ function endRound(won, { title, detail } = {}) {
   if (state !== 'playing') return;
   // A first round that scored nothing sets no best worth cheering.
   const isBest = BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0);
-  if (isBest) { best = score; saved.set('best', best); $('best').textContent = formatScore(best); }
-  $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
-  $('over-detail').textContent = detail ?? `Score ${formatScore(score)}`;
-  $('over-best').textContent = isBest ? 'New best!' : '';
+  if (isBest) { best = score; saved.set(typeof bestKey === 'function' ? bestKey() : 'best', best); $('best').textContent = formatScore(best); }
+  $('over-title').textContent = title;
+  $('over-detail').textContent = detail;
+  $('over-best').textContent = isBest ? say('newBest') : '';
+  log('info', 'ended', { won, title, score }); _keepLog();
   show(won ? 'won' : 'over');
 }
 
 for (const line of document.querySelectorAll('.leave')) line.hidden = history.length <= 1;
-
-const SIDE_CSS = ['#' + INK.getHexString(), '#' + PALE.getHexString()];
 
 // The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
 const STEP = 1 / 120, _clock = new THREE.Clock();
@@ -626,10 +1083,19 @@ let _accumulator = 0;
 
 function frame() {
   const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
+  try { _frame(dt); } catch (error) { _failed(error); }
+}
+let _rest = 0;
+function _frame(dt) {
+  _readPad();
 
   if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
   if (state === 'help') {
-    if (_pressed.size) show(_helpFrom);
+    if (_pressed.size || wasClicked(0)) show(_helpFrom);
+  } else if (state === 'options') {
+    if (wasPressed('pause') || wasPressed('options')) closeOptions();
+  } else if (wasPressed('options') && state !== 'playing') {
+    openOptions();
   } else if (wasPressed('help') && state !== 'playing') {
     _helpFrom = state;
     show('help');
@@ -641,6 +1107,7 @@ function frame() {
   } else if (state === 'paused') {
     if (wasPressed('pause')) show('playing');
     else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
+    else if (typeof pausedInput === 'function') for (const key of _pressed) pausedInput(key);
   } else if (wasPressed('pause')) {
     show('paused');
   } else {
@@ -659,22 +1126,27 @@ function frame() {
   _clicks.clear();
 
   if (typeof draw === 'function') draw(dt, _accumulator / STEP);
-  $('score').textContent = formatScore(score);
+  _announce(dt);
+  const points = formatScore(score); if ($('score').textContent !== points) $('score').textContent = points;
+  _sharpen(dt);
   shake = Math.max(0, shake - dt);
-  const shakeX = (Math.random() - 0.5) * shake, shakeY = (Math.random() - 0.5) * shake;
+  // Nothing moves behind a still screen, so it needs few pictures; and half as many while a board only waits.
+  const still = ['paused', 'help', 'options'].includes(state), easy = typeof resting === 'function' && resting();
+  _rest += dt;
+  if (_rest < (still ? 0.1 : easy ? 0.03 : 0)) return;
+  _rest = 0;
+  const rattle = calm() ? 0 : shake, shakeX = (Math.random() - 0.5) * rattle, shakeY = (Math.random() - 0.5) * rattle;
   camera.position.x += shakeX;
   camera.position.y += shakeY;
-  if (composer) composer.render(); else renderer.render(scene, camera);
+  if (composer && comfort.glow) composer.render(); else renderer.render(scene, camera);
   camera.position.x -= shakeX;
   camera.position.y -= shakeY;
 }
 
-for (const b of document.querySelectorAll('#panel button')) b.onclick = () => _stepPressed.add(ACTIONS[b.id][0]);
-$('yield').onclick = resign;
-[0, 1].forEach(n => { const s = document.createElement('style'); s.textContent = `#turn[data-side="${n}"] { --side: ${SIDE_CSS[n]}; }`; document.head.append(s); });
 build();
 if (typeof resized === 'function') resized();
 reset();
+_attend();
 renderer.setAnimationLoop(frame);
 </script>
 </body>
