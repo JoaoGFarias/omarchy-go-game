@@ -1,9 +1,15 @@
 // ---- Go ------------------------------------------------------------------------------------------
 const SIDE_CSS = ['#' + INK.getHexString(), '#' + PALE.getHexString()], tallyKey = () => `${opt.size}-${opt.level}`, showExtra = () => goodRow('sizes', SIZES.map(n => `${n} × ${n}`), opt.size, n => choose('size', n));
 const extraInput = key => { if (key !== 'ArrowUp' && key !== 'ArrowDown') return false; choose('size', clamp(opt.size + (key === 'ArrowUp' ? 1 : -1), 0, 2)); return true; };
-function work(job) { return coreFor(job.size).think(job.brief ? { ...job, ms: 120 } : job, job.seed); }
-const threadSource = () => `${goCore}\nconst cores = {}, coreFor = n => cores[n] ??= goCore(n);\n${work}`;
-const EFFORT = [{ playouts: 90, ms: 1500 }, { playouts: 1500, ms: 2500 }, { playouts: 1e9, ms: 4000 }];
+const NET = ['@file net.wasm', '@file net.bin'], nets = {}; let calc;
+// Jobs with `visits` go to the network, and the rest to the player that plays games out, which also stands in where the network can't run.
+function work(job) {
+  const quick = job.brief ? { ms: 120 } : {}, core = coreFor(job.size);
+  if (job.visits) try { calc ??= netCalc(...NET); return (nets[job.size] ??= goNet(core, calc)).think({ ...job, ...quick }, job.seed); } catch (e) { if (!(e instanceof WebAssembly.CompileError)) throw e; }
+  return core.think({ playouts: 1e9, ...job, ...quick }, job.seed);
+}
+const threadSource = () => `${goCore}\n${goNet}\n${netCalc}\nconst cores = {}, coreFor = n => cores[n] ??= goCore(n), NET = ${JSON.stringify(NET)}, nets = {}; let calc;\n${work}`;
+const EFFORT = [{ playouts: 90, ms: 1500 }, { playouts: 1500, ms: 2500 }, { visits: 2, ms: 4000 }, { visits: 1e9, ms: 4000 }], ADVICE = { visits: 200, ms: 1500 };
 let g = null, core, at = { x: 5, y: 5 }, board = null, stones, ghost, ringMark, lands, hintMark, markBox, drop = null, gone = [], marks = null, hint = null, estimate = false, dirty = true, bowls = [];
 const T4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), last = a => a[a.length - 1], cell = () => 9.4 / (g.size + 0.4), spot = p => [(p % core.W - (g.size + 1) / 2) * cell(), (Math.floor(p / core.W) - (g.size + 1) / 2) * cell()], here = () => at.y * core.W + at.x;
 let stoneM;
@@ -37,7 +43,7 @@ function commit(p) {
 }
 // Two passes end the play. The computer marks the stones it thinks are dead, and the players may change its mind.
 const job = effort => ({ ...jobFor(g), seed: 1 + Math.floor(random() * 1e9), ...effort });
-function count() { g.counting = { dead: null }; ask({ ...job({ playouts: 1200, ms: 1800 }), passed: false }, r => { g.counting.dead = new Set(r.dead); tallyUp(); }); }
+function count() { g.counting = { dead: null }; ask({ ...job(ADVICE), passed: false, before: [] }, r => { g.counting.dead = new Set(r.dead); tallyUp(); }); }
 function tallyUp() { g.counting.score = countUp(g, [...g.counting.dead]); marks = g.counting.score.own; dirty = true; }
 function settle() { const { black, white, winner, by } = g.counting.score; finish(g.two || winner === g.me ? 1 : -1, g.two ? winsTitle(winner) : say(winner === g.me ? 'victory' : 'defeat'), say('result', { a: SIDES[0], x: tenth(black), b: SIDES[1], y: tenth(white), who: SIDES[winner], by: tenth(by) })); }
 function press(p) {
@@ -45,8 +51,8 @@ function press(p) {
   const t = trial(g, p); if (t.why) { herald(say(t.why)); urge(say(t.why)); sound(150, 0.09, 'triangle', 110, 0.12); return; } commit(p);
 }
 function undo() { const n = undoTo(g); if (n < 0) return void sound(150, 0.09, 'triangle', 110, 0.12); hush(); scenes = []; g = replay(g.list.slice(0, n), meta()); hint = marks = null; estimate = false; layout(); if (g.list.length) keep(); else saved.remove_('state'); sound(400, 0.1, 'triangle', 280, 0.12); }
-function askHint() { if (waiting || answer) return; ask(job(EFFORT[1]), r => { hint = r.move || null; if (hint) at = { x: hint % core.W, y: Math.floor(hint / core.W) }; else herald(say('nothingLeft')); sound(880, 0.1, 'triangle', 990, 0.1); }); }
-function askEstimate() { if (estimate) { estimate = false; marks = null; dirty = true; return; } if (waiting || answer) return; ask(job(EFFORT[1]), r => { estimate = true; marks = r.own.map((v, p) => v > 0.45 ? 1 : v < -0.45 ? -1 : 0); let lead = -komiFor(g.size); for (const p of core.POINTS) lead += r.own[p]; herald(say('ahead', { who: SIDES[lead > 0 ? 0 : 1], n: Math.max(1, Math.round(Math.abs(lead))) }), 2.6); dirty = true; }); }
+function askHint() { if (waiting || answer) return; ask(job(ADVICE), r => { hint = r.move || null; if (hint) at = { x: hint % core.W, y: Math.floor(hint / core.W) }; else herald(say('nothingLeft')); sound(880, 0.1, 'triangle', 990, 0.1); }); }
+function askEstimate() { if (estimate) { estimate = false; marks = null; dirty = true; return; } if (waiting || answer) return; ask(job(ADVICE), r => { estimate = true; marks = r.own.map((v, p) => v > 0.45 ? 1 : v < -0.45 ? -1 : 0); let lead = -komiFor(g.size); for (const p of core.POINTS) lead += r.own[p]; herald(say('ahead', { who: SIDES[lead > 0 ? 0 : 1], n: Math.max(1, Math.round(Math.abs(lead))) }), 2.6); dirty = true; }); }
 function pass() { if (g.counting) { if (g.counting.dead) settle(); } else commit(0); }
 function update(dt) {
   runScenes(dt); if (state !== 'playing') return; if (wasPressed('info')) return urge(standing()); if (wasPressed('undo')) return undo(); hear(); if (scenes.length || state !== 'playing') return;

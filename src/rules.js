@@ -239,7 +239,7 @@ export function replay(list, meta) { const n = begin(meta); return list.every(p 
 // A saved game, checked move by move, or null if it isn't one worth going back to.
 export function restore(saved) {
   if (!SIZES.includes(saved?.size) || !Array.isArray(saved.list) || !saved.list.length) return null;
-  return replay(saved.list, { size: saved.size, two: saved.two ? 1 : 0, level: [0, 1, 2].includes(saved.level) ? saved.level : 1, me: saved.me ? 1 : 0 });
+  return replay(saved.list, { size: saved.size, two: saved.two ? 1 : 0, level: [0, 1, 2, 3].includes(saved.level) ? saved.level : 1, me: saved.me ? 1 : 0 });
 }
 // How many moves are left after taking one back: against the computer, back to the player's own turn. -1 if there is nothing to take back.
 export function undoTo(n) {
@@ -247,7 +247,7 @@ export function undoTo(n) {
   return n.two || back % 2 === n.me ? back : back - 1 < 0 ? -1 : back - 1;
 }
 // Everything the computer needs to think about a game.
-export const jobFor = n => ({ size: n.size, board: n.b, color: n.turn + 1, ko: n.st.ko, last: n.list.at(-1) ?? 0, passed: n.passes > 0, komi: komiFor(n.size), moves: n.list.length, banned: coreFor(n.size).POINTS.filter(p => trial(n, p).why === 'repeat') });
+export const jobFor = n => ({ size: n.size, board: n.b, color: n.turn + 1, ko: n.st.ko, last: n.list.at(-1) ?? 0, before: n.list.slice(-5).reverse(), passed: n.passes > 0, komi: komiFor(n.size), moves: n.list.length, banned: coreFor(n.size).POINTS.filter(p => trial(n, p).why === 'repeat') });
 // The count at the end: points for each side, whose each point is, who won, and by how much.
 export function countUp(n, dead) {
   const core = coreFor(n.size), { own } = core.area(core.lift(n.b, dead)), black = own.filter(o => o === 1).length, white = own.filter(o => o === -1).length + komiFor(n.size);

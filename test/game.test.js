@@ -60,7 +60,8 @@ test('no position may come up again, even after passes', () => {
 
 test('the computer is told all it needs', () => {
   const n = replay([P(3, 3), 0], META);
-  assert.deepEqual(jobFor(n), { size: 9, board: n.b, color: 1, ko: 0, last: 0, passed: true, komi: 6.5, moves: 2, banned: [] });
+  assert.deepEqual(jobFor(n), { size: 9, board: n.b, color: 1, ko: 0, last: 0, before: [0, P(3, 3)], passed: true, komi: 6.5, moves: 2, banned: [] });
+  assert.deepEqual(jobFor(replay([1, 2, 3, 4, 5, 6].map(x => P(x, 1)), META)).before, [6, 5, 4, 3, 2].map(x => P(x, 1)));
   const m = replay([P(3, 3)], META);
   assert.deepEqual([jobFor(m).last, jobFor(m).passed, jobFor(m).color, jobFor(begin(META)).last], [P(3, 3), false, 2, 0]);
   const k = set(begin(META), '.xo..', 'xo.o.', '.xo..');

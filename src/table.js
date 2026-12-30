@@ -42,7 +42,7 @@ function ask(job, done) {
 function hush() { asked++; answer = null; if (waiting) { waiting = null; if (thread) { thread.terminate(); thread = null; } } }
 function hear() { if (answer && !scenes.length && performance.now() >= answer.at) { const { f, result } = answer; answer = null; f(result); } }
 
-const LEVELS = ['gentle', 'even', 'hard'], LEVEL_NAMES = LEVELS.map(l => say(l)), SIDES = [say('side0'), say('side1')], winsTitle = side => say('wins', { who: SIDES[side].toLocaleUpperCase(LANG) });
+const LEVELS = ['gentle', 'even', 'hard', 'master'], LEVEL_NAMES = LEVELS.map(l => say(l)), SIDES = [say('side0'), say('side1')], winsTitle = side => say('wins', { who: SIDES[side].toLocaleUpperCase(LANG) });
 // Choices on the title screen, remembered for next time.
 const opt = { two: 0, level: 1, side: 0, size: 0, ...saved.get('options', {}) }, tally = saved.get('tally', {}); let fresh = false;
 function goodRow(id, names, at, act) { while ($(id).children.length < names.length) $(id).append(document.createElement('button')); names.forEach((name, n) => { const b = $(id).children[n]; b.textContent = name; b.classList.toggle('on', n === at); b.setAttribute('aria-pressed', n === at); b.onclick = () => act(n); }); }
@@ -53,7 +53,7 @@ function showChoices(waitingGame) {
 }
 function screenInput(key) {
   if (key === 'Digit1' || key === 'Digit2') return choose('two', +key[5] - 1), true;
-  if (!opt.two && (key === 'ArrowLeft' || key === 'ArrowRight')) return choose('level', clamp(opt.level + (key === 'ArrowLeft' ? -1 : 1), 0, 2)), true;
+  if (!opt.two && (key === 'ArrowLeft' || key === 'ArrowRight')) return choose('level', clamp(opt.level + (key === 'ArrowLeft' ? -1 : 1), 0, LEVELS.length - 1)), true;
   if (!opt.two && key === 'c') return choose('side', 1 - opt.side), true;
   if (extraInput(key)) return true; if (key !== 'n') return false; saved.remove_('state'); startRound(); return true;
 }
