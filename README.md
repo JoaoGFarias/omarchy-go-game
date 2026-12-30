@@ -33,13 +33,13 @@ It then appears in Game Vibes as **Go**. To remove it: `omarchy games vibes remo
 | Esc or P | Pause, resume, or go back to the list |
 | M | Sound on or off |
 
-With a gamepad, the stick or the cross stands for the arrows. A places a stone, X suggests, Y takes back, the left bumper shows who holds what, the right bumper passes, the left trigger reads out, Start pauses.
+With a gamepad, the stick or the cross stands for the arrows. A places a stone, X suggests, Y takes back, the left bumper shows who holds what, the right bumper passes, the left trigger reads out, Start pauses. On the title, pause, end and options screens the stick or the cross goes from button to button, A presses and B goes back.
 
 One HTML file drawn with three.js, network and all, with nothing to download. It follows your Omarchy theme.
 
 ## For everyone
 
-- English, Portuguese, Spanish, French and German. It follows your system, or choose in the options. The translations were made by an AI and no native speaker has checked them yet, so corrections are welcome.
+- English, Portuguese, Spanish, French, German and Chinese (Simplified). It follows your system, or choose in the options. The translations were made by an AI and no native speaker has checked them yet, so corrections are welcome.
 - Playable by keyboard alone, with a gamepad, or with a mouse. The board, the turns and the results are also there for screen readers, though this has been checked only by automated tests so far.
 - Options (O) for less movement and no glow. Less movement is the default if your system asks for it. Text colours are adjusted where a theme would make them hard to read.
 - If something goes wrong, the options have a log to look at or save. It stays on your computer, and leaves out file paths.

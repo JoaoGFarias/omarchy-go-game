@@ -63,9 +63,11 @@ function update(dt) {
 }
 // The points as buttons for a screen reader, named as Go players do: a letter, without I, and a number from the bottom.
 let told = '', counts = false; const tenth = n => new Intl.NumberFormat(LANG).format(n), name = p => 'ABCDEFGHJKLMNOPQRST'[p % core.W - 1] + (g.size + 1 - Math.floor(p / core.W));
-const standing = () => [$('turn').textContent, $('count').textContent, ...[1, 2].map(s => say('stand', { who: SIDES[s - 1], list: core.POINTS.filter(p => g.b[p] === s).map(name).join(', ') || '0' }))].join('. ');
+const standing = () => sentences([$('turn').textContent, $('count').textContent, ...[1, 2].map(s => say('stand', { who: SIDES[s - 1], list: listed(core.POINTS.filter(p => g.b[p] === s).map(name), LANG) || '0' }))], LANG);
+// A group and its free points, with a warning when only one is left.
+const groupSaid = p => { const libs = core.liberties(g.b, p, 999); return [say('group', { n: core.groupAt(g.b, p).length }), say('liberties', { n: libs }), libs === 1 ? say('atari') : '']; };
 function readOut() {
-  const at_ = here(), label = p => { if (!g.b[p]) return `${name(p)}, ${say('empty')}`; const dead = g.counting?.dead?.has(p), text = `${name(p)}, ${SIDES[g.b[p] - 1]}`; return dead ? `${text}, ${say('dead')}` : p === at_ ? `${text}, ${say('group', { n: core.groupAt(g.b, p).length })}, ${say('liberties', { n: core.liberties(g.b, p, 999) })}` : text; };
+  const at_ = here(), label = p => { if (!g.b[p]) return listed([name(p), say('empty')], LANG); const dead = g.counting?.dead?.has(p); return listed([name(p), SIDES[g.b[p] - 1], ...dead ? [say('dead')] : p === at_ ? groupSaid(p) : []], LANG); };
   mirror(say('board'), core.POINTS.map(label), core.POINTS.indexOf(at_), i => { if (state !== 'playing' || !mine() || scenes.length) return; const p = core.POINTS[i]; at = { x: p % core.W, y: Math.floor(p / core.W) }; press(p); });
 }
 const resting = () => state === 'playing' && !dirty && !scenes.length && !gone.length;
@@ -83,6 +85,6 @@ function draw(dt) {
   const l = last(g.list); ringMark.visible = !!l && !scenes.length && !g.counting; if (l) { const [a, b] = spot(l); ringMark.position.set(a, 0.405 * c, b); ringMark.scale.setScalar(c); } hintMark.visible = !!hint && idle; if (hint) { const [a, b] = spot(hint); hintMark.position.set(a, 0.43 * c, b); hintMark.scale.setScalar(c * (1 + 0.15 * pulse)); }
   document.body.classList.toggle('playing', playing); if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show');
   const ct = g.counting; const whose = ct ? say('counting') : say(g.two ? 'turnOf' : mine() ? 'yourTurn' : 'thinks', { who: SIDES[g.turn] }); put_('turn', whose); if (!playing) heard = ''; else if (heard !== whose) { heard = whose; tell(whose); } $('turn').dataset.side = ct ? '' : g.turn; put_('count', ct?.score ? say('points', { a: SIDES[0], x: tenth(ct.score.black), b: SIDES[1], y: tenth(ct.score.white) }) : say('taken2', { a: SIDES[0], x: g.took[0], b: SIDES[1], y: g.took[1] })); put_('foe', g.two ? say('twoPlayers') : LEVEL_NAMES[g.level]);
-  let tip = ''; if (ct) tip = say(ct.dead ? 'tipDead' : 'tipCount'); else if (waiting && mine()) tip = say('tipReads'); else if (idle && g.b[p]) { const libs = core.liberties(g.b, p, 999), size = core.groupAt(g.b, p).length; tip = [say('group', { n: size }), say('liberties', { n: libs })].join(', '); } put_('tip', tip);
+  let tip = ''; if (ct) tip = say(ct.dead ? 'tipDead' : 'tipCount'); else if (waiting && mine()) tip = say('tipReads'); else if (idle && g.b[p]) tip = listed(groupSaid(p), LANG); put_('tip', tip);
   if (counts !== !!ct) { counts = !!ct; fill($('pass'), ct ? 'agree' : 'pass'); } const now = [g.list.length, g.b.join(''), at.x, at.y, idle, ct?.dead?.size].join(); if (now !== told) { told = now; readOut(); } $('hint').disabled = $('estimate').disabled = !!ct || !mine(); $('pass').disabled = !idle || (ct && !ct.dead);
 }

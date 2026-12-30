@@ -27,6 +27,7 @@
   button { font: inherit; font-size: 17px; padding: 9px 16px; border-radius: 10px; cursor: pointer; color: var(--foreground); background: color-mix(in srgb, var(--foreground) 10%, var(--background)); border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent); } button:disabled { opacity: .45; cursor: default; } button b { color: var(--accent); }
   .row { display: flex; gap: 10px; justify-content: center; margin: 13px 0; } .row .on { border-color: var(--accent); outline: 2px solid var(--accent); }
   [hidden] { display: none !important; }
+  @media (max-height: 420px) { #hud { inset: 6px 10px auto 10px; font-size: 13px; gap: 6px; } #hud > span, #tip { padding: 3px 8px; } #panel { inset: auto 10px 5px 10px; font-size: 13px; gap: 6px; } #herald { top: 40px; font-size: 17px; } }
   .rule { max-width: 720px; margin-inline: auto !important; }
   #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
 </style>
