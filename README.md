@@ -62,4 +62,4 @@ The network is `g170-b6c96-s175395328-d26788732`, trained for KataGo by David J.
 
 It makes no network requests. Built with Claude Code.
 
-Licensed under the [WTFPL](LICENSE), except the network, which is in the public domain.
+Licensed under the [WTFPL](LICENSE), except the network, which is in the public domain. The frame around the game (menus, input, loop) grew out of Omarchy's game template, which is under the MIT licence: see `LICENSE-omarchy`.
