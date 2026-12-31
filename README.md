@@ -33,6 +33,8 @@ It then appears in Game Vibes as **Go**. To remove it: `omarchy games vibes remo
 | Esc or P | Pause, resume, or go back to the list |
 | M | Sound on or off |
 
+Every key and every gamepad button can be changed, in the options (`O`) under Controls: two keys and one button for each action. If something else already had the key, the two swap. Button names follow the gamepad: PlayStation, Xbox, Nintendo, or numbers for any other. `Esc` always pauses.
+
 With a gamepad, the stick or the cross stands for the arrows. A places a stone, X suggests, Y takes back, the left bumper shows who holds what, the right bumper passes, the left trigger reads out, Start pauses. On the title, pause, end and options screens the stick or the cross goes from button to button, A presses and B goes back.
 
 One HTML file drawn with three.js, network and all, with nothing to download. It follows your Omarchy theme.

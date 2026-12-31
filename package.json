@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs --check && node --test",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/rules.js --test-coverage-include=src/net.js --test-coverage-include=src/shared/kit.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/rules.js --test-coverage-include=src/net.js --test-coverage-include=src/shared/kit.js --test-coverage-include=src/shared/binds.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100",
     "mutation": "bash scripts/mutation.sh",
     "record": "RECORD=1 node --test test/think.test.js test/net.test.js",
     "check": "npm test && npm run coverage && npm run mutation",
@@ -22,6 +22,9 @@
     ],
     "src/shared/kit.js": [
       "test/kit.test.js"
+    ],
+    "src/shared/binds.js": [
+      "test/binds.test.js"
     ],
     "src/net.js": [
       "test/net.test.js"
