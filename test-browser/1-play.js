@@ -42,4 +42,4 @@ async () => {
   out.saved = T.g.list.length === 2;
   localStorage.setItem('probe', T.g.list.join());
   return JSON.stringify({ ok: !errs.length && out.replied && out.thread && out.hint && out.lead && out.undo && out.saved, out, errs });
-};
+}

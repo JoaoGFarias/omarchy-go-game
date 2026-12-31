@@ -99,4 +99,4 @@ async () => {
     out,
     errs: errs.slice(0, 5),
   });
-};
+}
