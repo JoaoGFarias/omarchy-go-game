@@ -27,7 +27,7 @@ It then appears in Game Vibes as **Go**. To remove it: `omarchy games vibes remo
 | H | Suggest a move |
 | T | Show who holds what |
 | U | Take back your last move |
-| G | Give up, when paused |
+| G | Give up, when paused (press twice) |
 | I | Read out where things stand |
 | O | Options, when paused or on the title |
 | Esc or P | Pause, resume, or go back to the list |
