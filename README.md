@@ -9,6 +9,8 @@ The game of Go for [Omarchy](https://omarchy.org) Game Vibes, against the comput
 - When both players pass, the computer marks the dead stones and you can correct it.
 - Hints, a who-is-ahead view, undo, and a saved game that waits for you.
 
+The [story](docs/STORY.md) and the [walkthrough](docs/WALKTHROUGH.md) give everything away. [TECHNICAL.md](docs/TECHNICAL.md) says how it is built.
+
 ## Install
 
 ```bash
