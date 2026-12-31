@@ -272,7 +272,7 @@ const savedGame = () => (FIXED_SEED ? null : goodSave(saved.get('state', null)))
 function finish(result, title, detail) {
   hush();
   saved.remove_('state');
-  if (!g.two) {
+  if (!game.two) {
     const t = (tally[tallyKey()] ??= [0, 0, 0]);
     t[result > 0 ? 0 : result < 0 ? 1 : 2]++;
     if (!FIXED_SEED) saved.set('tally', tally);
@@ -339,7 +339,7 @@ function resign() {
   hush();
   scenes = [];
   layout();
-  const loser = g.two ? g.turn : g.me;
+  const loser = game.two ? game.turn : game.me;
   const name = SIDES[loser];
-  finish(g.two ? 1 : -1, g.two ? winsTitle(1 - loser) : say('resigned'), say('gaveUp', { who: name }));
+  finish(game.two ? 1 : -1, game.two ? winsTitle(1 - loser) : say('resigned'), say('gaveUp', { who: name }));
 }

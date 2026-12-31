@@ -13,9 +13,9 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
   const CORNERS = each(p => [p + W + 1, p + W - 1, p - W + 1, p - W - 1]); // the points beside each point, and diagonal to it
   // Where speed matters, loops count k down over the four in NEAR: that is half again as fast as for...of.
   function empty() {
-    const b = new Uint8Array(SIZE).fill(3);
-    for (const p of POINTS) b[p] = 0;
-    return b;
+    const board = new Uint8Array(SIZE).fill(3);
+    for (const point of POINTS) board[point] = 0;
+    return board;
   }
 
   // Counts the liberties of the group at p, stopping at `most`. Leaves the group's stones in `group`
@@ -26,16 +26,16 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
   let tick = 0;
   let groupSize = 0;
   let liberty = 0;
-  function liberties(b, p, most) {
-    const color = b[p];
+  function liberties(board, point, most) {
+    const color = board[point];
     let found = 0;
     let top = 1;
     // Stryker disable UpdateOperator: any number not used before will do, so counting down is the same
     tick++;
     // Stryker restore UpdateOperator
     groupSize = 0;
-    stack[0] = p;
-    stamp[p] = tick;
+    stack[0] = point;
+    stamp[point] = tick;
     while (top) {
       const q = stack[--top];
       group[groupSize++] = q;
@@ -43,11 +43,11 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
       for (let k = 4; k--;) {
         const o = near[k];
         if (stamp[o] === tick) continue;
-        if (b[o] === 0) {
+        if (board[o] === 0) {
           stamp[o] = tick;
           liberty = o;
           if (++found === most) return found;
-        } else if (b[o] === color) {
+        } else if (board[o] === color) {
           stamp[o] = tick;
           stack[top++] = o;
         }
@@ -55,70 +55,70 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
     }
     return found;
   }
-  function groupAt(b, p) {
-    liberties(b, p, SIZE);
+  function groupAt(board, point) {
+    liberties(board, point, SIZE);
     return [...group.slice(0, groupSize)];
   }
 
   // Puts a stone down in place. Returns how many it took, or -1 (and changes nothing) if it isn't
-  // allowed. st.ko is the point that can't be played because it would undo the last move.
-  function put(b, p, color, st) {
-    if (b[p] !== 0 || p === st.ko) return -1;
-    b[p] = color;
+  // allowed. state.ko is the point that can't be played because it would undo the last move.
+  function put(board, point, color, state) {
+    if (board[point] !== 0 || point === state.ko) return -1;
+    board[point] = color;
     let taken = 0;
     let last = 0;
-    const near = NEAR[p];
+    const near = NEAR[point];
     for (let k = 4; k--;) {
       const o = near[k];
-      if (b[o] !== 3 - color || liberties(b, o, 1)) continue;
-      for (const q of group.subarray(0, groupSize)) b[q] = 0;
+      if (board[o] !== 3 - color || liberties(board, o, 1)) continue;
+      for (const q of group.subarray(0, groupSize)) board[q] = 0;
       taken += groupSize;
       last = o;
     }
-    if (!liberties(b, p, 1)) {
-      b[p] = 0;
+    if (!liberties(board, point, 1)) {
+      board[point] = 0;
       return -1;
     }
-    st.ko = taken === 1 && liberties(b, p, 2) === 1 && groupSize === 1 ? last : 0;
+    state.ko = taken === 1 && liberties(board, point, 2) === 1 && groupSize === 1 ? last : 0;
     return taken;
   }
 
   // A point surrounded by one colour that the other could never take, so filling it only hurts.
-  function isEye(b, p, color) {
-    const near = NEAR[p];
+  function isEye(board, point, color) {
+    const near = NEAR[point];
     for (let k = 4; k--;) {
-      const c = b[near[k]];
+      const c = board[near[k]];
       if (c !== color && c !== 3) return false;
     }
     let edge = 0;
     let lost = 0;
-    for (const o of CORNERS[p]) {
-      if (b[o] === 3) edge = 1;
-      else if (b[o] !== 0 && b[o] !== color) lost++;
+    for (const o of CORNERS[point]) {
+      if (board[o] === 3) edge = 1;
+      else if (board[o] !== 0 && board[o] !== color) lost++;
     }
     return edge + lost < 2;
   }
 
   // The score by area, black minus white, before White's bonus: stones, and empty regions that touch one
   // colour only. own: who has each point, 1 black, -1 white, 0 neither.
-  function area(b) {
+  function area(board) {
     const own = new Int8Array(SIZE);
     const seen = new Uint8Array(SIZE);
     let sum = 0;
-    for (const p of POINTS) {
-      if (seen[p]) continue;
-      const region = [p];
-      let touch = b[p];
-      seen[p] = 1;
-      if (!b[p])
+    for (const point of POINTS) {
+      if (seen[point]) continue;
+      const region = [point];
+      let touch = board[point];
+      seen[point] = 1;
+      if (!board[point])
         for (const q of region)
           for (const o of NEAR[q]) {
-            if (b[o] === 0) {
+            if (board[o] === 0) {
               if (!seen[o]) {
                 seen[o] = 1;
                 region.push(o);
               }
-            } else if (b[o] !== 3) touch |= b[o];
+            } else if (board[o] !== 3) touch |= board[o];
           }
       const whose = [0, 1, -1, 0][touch];
       for (const q of region) own[q] = whose;
@@ -135,57 +135,57 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
   }
 
   // Random numbers from a seed, so the same seed always thinks the same thoughts.
-  let s = 1;
+  let dice = 1;
   const rnd = n => {
-    s ^= s << 13;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    return (s >>> 0) % n;
+    dice ^= dice << 13;
+    dice ^= dice >>> 17;
+    dice ^= dice << 5;
+    return (dice >>> 0) % n;
   };
 
   // Plays a position out with quick moves: save what can be saved, take what hangs, else anywhere but
   // an eye. Ends after two passes, or `longest` turns. first: which colour was first to play each point.
   const free = new Int32Array(SIZE);
   let frees = 0;
-  function refill(b) {
+  function refill(board) {
     frees = 0;
-    for (const p of POINTS) if (!b[p]) free[frees++] = p;
+    for (const point of POINTS) if (!board[point]) free[frees++] = point;
   }
-  function reply(b, last, color, st) {
+  function reply(board, last, color, state) {
     const near = NEAR[last];
     for (let k = 4; k--;)
-      if (b[near[k]] === color && liberties(b, near[k], 2) === 1) {
+      if (board[near[k]] === color && liberties(board, near[k], 2) === 1) {
         const save = liberty;
-        if (put(b, save, color, st) !== -1) return save;
+        if (put(board, save, color, state) !== -1) return save;
       }
-    if (b[last] === 3 - color && liberties(b, last, 2) === 1) {
+    if (board[last] === 3 - color && liberties(board, last, 2) === 1) {
       const take = liberty;
-      if (put(b, take, color, st) !== -1) return take;
+      if (put(board, take, color, state) !== -1) return take;
     }
     return 0;
   }
-  function anywhere(b, color, st) {
+  function anywhere(board, color, state) {
     while (frees) {
       const j = rnd(frees);
-      const p = free[j];
+      const point = free[j];
       free[j] = free[--frees];
-      if (!isEye(b, p, color) && put(b, p, color, st) !== -1) return p;
+      if (!isEye(board, point, color) && put(board, point, color, state) !== -1) return point;
     }
-    refill(b); // a pass, after which every empty point is worth another look
+    refill(board); // a pass, after which every empty point is worth another look
     return 0;
   }
-  function playout(b, color, st, last, first) {
-    refill(b);
+  function playout(board, color, state, last, first) {
+    refill(board);
     for (let turn = 0, passes = 0; turn < longest && passes < 2; turn++) {
-      const p = (rnd(10) && reply(b, last, color, st)) || anywhere(b, color, st);
-      if (p) {
+      const point = (rnd(10) && reply(board, last, color, state)) || anywhere(board, color, state);
+      if (point) {
         passes = 0;
-        first[p] ||= color;
+        first[point] ||= color;
       } else {
         passes++;
-        st.ko = 0;
+        state.ko = 0;
       }
-      last = p;
+      last = point;
       color = 3 - color;
     }
   }
@@ -193,27 +193,27 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
   // The moves worth trying from a position, each with a first guess at how good it is.
   const spare = new Uint8Array(SIZE);
   const GUESS = 12;
-  function candidates(b, color, ko, last, banned) {
+  function candidates(board, color, ko, last, banned) {
     const kids = [];
-    const stones = POINTS.filter(p => b[p]).length;
-    for (const p of POINTS) {
-      if (isEye(b, p, color) || banned?.includes(p)) continue;
-      spare.set(b);
-      const took = put(spare, p, color, { ko });
+    const stones = POINTS.filter(point => board[point]).length;
+    for (const point of POINTS) {
+      if (isEye(board, point, color) || banned?.includes(point)) continue;
+      spare.set(board);
+      const took = put(spare, point, color, { ko });
       if (took === -1) continue;
-      const x = p % W;
-      const y = Math.floor(p / W);
+      const x = point % W;
+      const y = Math.floor(point / W);
       const line = Math.min(x, y, N + 1 - x, N + 1 - y);
       let prior = 0.5;
-      if (![...NEAR[p], ...CORNERS[p]].some(o => b[o] === 1 || b[o] === 2))
+      if (![...NEAR[point], ...CORNERS[point]].some(o => board[o] === 1 || board[o] === 2))
         prior += line === 1 ? -0.35 : line === 2 ? -0.15 : line < 5 && stones < N * 2 ? 0.12 : 0;
       if (last) {
         const far = Math.abs(x - (last % W)) + Math.abs(y - Math.floor(last / W));
         prior += far < 3 ? 0.1 : far < 5 ? 0.04 : 0;
       }
       if (took) prior += 0.25;
-      if (liberties(spare, p, 2) === 1) prior -= 0.3;
-      kids.push({ p, n: 0, w: 0, an: GUESS, aw: GUESS * Math.max(0.05, prior), kids: null });
+      if (liberties(spare, point, 2) === 1) prior -= 0.3;
+      kids.push({ p: point, n: 0, w: 0, an: GUESS, aw: GUESS * Math.max(0.05, prior), kids: null });
     }
     return kids;
   }
@@ -223,17 +223,17 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
   //   banned: points that would repeat an earlier position. passed: the other side has just passed.
   // own: who tends to end up with each point, from -1 white to 1 black. dead: stones that won't survive.
   function think({ board, color, ko, last, passed, komi, banned, moves, playouts, ms }, seed) {
-    s = seed;
+    dice = seed;
     const end = now() + ms;
     const own = new Float32Array(SIZE);
-    const b = new Uint8Array(SIZE);
+    const playing = new Uint8Array(SIZE);
     const first = new Uint8Array(SIZE);
     const root = { n: 0, kids: candidates(board, color, ko, last, banned) };
     let runs = 0;
     while (runs < playouts && (runs % 16 || now() < end)) {
-      b.set(board);
+      playing.set(board);
       first.fill(0);
-      const st = {};
+      const state = {};
       const line = [root];
       let node = root;
       let side = color;
@@ -251,15 +251,15 @@ export function goCore(N, now = Date.now, longest = N * N * 3) {
             node = k;
           }
         }
-        put(b, node.p, side, st);
+        put(playing, node.p, side, state);
         first[node.p] ||= side;
         line.push(node);
         prev = node.p;
         side = 3 - side;
-        if (node.n === 6) node.kids = candidates(b, side, st.ko, prev);
+        if (node.n === 6) node.kids = candidates(playing, side, state.ko, prev);
       }
-      playout(b, side, st, prev, first);
-      const { sum, own: whose } = area(b);
+      playout(playing, side, state, prev, first);
+      const { sum, own: whose } = area(playing);
       const winner = Math.sign(sum - komi) === 1 ? 1 : 2;
       for (const p of POINTS) own[p] += whose[p];
       runs++;
@@ -331,40 +331,40 @@ export function begin({ size, two, level, me }) {
 }
 
 // What a stone at p would do, or why it can't go there: taken, ko, suicide or repeat.
-export function trial(n, p, turn = n.turn) {
-  const core = coreFor(n.size);
-  const b = n.b.slice();
-  const st = { ko: n.st.ko };
-  if (b[p]) return { why: 'taken' };
-  if (p === st.ko) return { why: 'ko' };
-  const took = core.put(b, p, turn + 1, st);
-  const key = core.key(b);
+export function trial(game, point, turn = game.turn) {
+  const core = coreFor(game.size);
+  const board = game.b.slice();
+  const state = { ko: game.st.ko };
+  if (board[point]) return { why: 'taken' };
+  if (point === state.ko) return { why: 'ko' };
+  const took = core.put(board, point, turn + 1, state);
+  const key = core.key(board);
   if (took < 0) return { why: 'suicide' };
-  return n.seen.has(key) ? { why: 'repeat' } : { b, st, took, key };
+  return game.seen.has(key) ? { why: 'repeat' } : { b: board, st: state, took, key };
 }
 
 // Plays p, or passes if it is 0. False, with nothing changed, if it isn't allowed.
-export function advance(n, p) {
-  if (p === 0) {
-    n.passes++;
-    n.st = { ko: 0 };
+export function advance(game, point) {
+  if (point === 0) {
+    game.passes++;
+    game.st = { ko: 0 };
   } else {
-    const t = trial(n, p);
+    const t = trial(game, point);
     if (t.why) return false;
-    n.b = t.b;
-    n.st = t.st;
-    n.took[n.turn] += t.took;
-    n.seen.add(t.key);
-    n.passes = 0;
+    game.b = t.b;
+    game.st = t.st;
+    game.took[game.turn] += t.took;
+    game.seen.add(t.key);
+    game.passes = 0;
   }
-  n.list.push(p);
-  n.turn = 1 - n.turn;
+  game.list.push(point);
+  game.turn = 1 - game.turn;
   return true;
 }
 
 export function replay(list, meta) {
-  const n = begin(meta);
-  return list.every(p => advance(n, p)) ? n : null;
+  const game = begin(meta);
+  return list.every(p => advance(game, p)) ? game : null;
 }
 
 // A saved game, checked move by move, or null if it isn't one worth going back to.
@@ -379,30 +379,30 @@ export function restore(saved) {
 }
 
 // How many moves are left after taking one back: against the computer, back to the player's own turn. -1 if there is nothing to take back.
-export function undoTo(n) {
-  const back = n.list.length - 1;
-  return n.two || back % 2 === n.me ? back : back - 1 < 0 ? -1 : back - 1;
+export function undoTo(game) {
+  const back = game.list.length - 1;
+  return game.two || back % 2 === game.me ? back : back - 1 < 0 ? -1 : back - 1;
 }
 
 // Everything the computer needs to think about a game.
-export const jobFor = n => ({
-  size: n.size,
-  board: n.b,
-  color: n.turn + 1,
-  ko: n.st.ko,
-  last: n.list.at(-1) ?? 0,
-  before: n.list.slice(-5).reverse(),
-  passed: n.passes > 0,
-  komi: komiFor(n.size),
-  moves: n.list.length,
-  banned: coreFor(n.size).POINTS.filter(p => trial(n, p).why === 'repeat'),
+export const jobFor = game => ({
+  size: game.size,
+  board: game.b,
+  color: game.turn + 1,
+  ko: game.st.ko,
+  last: game.list.at(-1) ?? 0,
+  before: game.list.slice(-5).reverse(),
+  passed: game.passes > 0,
+  komi: komiFor(game.size),
+  moves: game.list.length,
+  banned: coreFor(game.size).POINTS.filter(p => trial(game, p).why === 'repeat'),
 });
 
 // The count at the end: points for each side, whose each point is, who won, and by how much.
-export function countUp(n, dead) {
-  const core = coreFor(n.size);
-  const { own } = core.area(core.lift(n.b, dead));
+export function countUp(game, dead) {
+  const core = coreFor(game.size);
+  const { own } = core.area(core.lift(game.b, dead));
   const black = own.filter(o => o === 1).length;
-  const white = own.filter(o => o === -1).length + komiFor(n.size);
+  const white = own.filter(o => o === -1).length + komiFor(game.size);
   return { own, black, white, winner: Math.sign(black - white) === 1 ? 0 : 1, by: Math.abs(black - white) };
 }

@@ -40,7 +40,7 @@ const EFFORT = [
   { visits: 1e9, ms: 4000 },
 ];
 const ADVICE = { visits: 200, ms: 1500 };
-let g = null;
+let game = null;
 let core;
 let at = { x: 5, y: 5 };
 let board = null;
@@ -57,13 +57,13 @@ let hint = null;
 let estimate = false;
 let dirty = true;
 let bowls = [];
-const T4 = new THREE.Matrix4();
-const Q = new THREE.Quaternion();
-const V = new THREE.Vector3();
-const SC = new THREE.Vector3();
+const matrix = new THREE.Matrix4();
+const upright = new THREE.Quaternion();
+const vector = new THREE.Vector3();
+const scale = new THREE.Vector3();
 const last = a => a[a.length - 1];
-const cell = () => 9.4 / (g.size + 0.4);
-const spot = p => [((p % core.W) - (g.size + 1) / 2) * cell(), (Math.floor(p / core.W) - (g.size + 1) / 2) * cell()];
+const cell = () => 9.4 / (game.size + 0.4);
+const spot = p => [((p % core.W) - (game.size + 1) / 2) * cell(), (Math.floor(p / core.W) - (game.size + 1) / 2) * cell()];
 const here = () => at.y * core.W + at.x;
 let stoneM;
 function build() {
@@ -144,7 +144,7 @@ function build() {
 }
 
 function buildBoard() {
-  if (board?.userData.size === g.size) return;
+  if (board?.userData.size === game.size) return;
   if (board) {
     scene.remove(board);
     board.traverse(o => {
@@ -156,30 +156,30 @@ function buildBoard() {
     });
   }
   board = new THREE.Group();
-  board.userData.size = g.size;
+  board.userData.size = game.size;
   scene.add(board);
-  const N = g.size;
+  const lines = game.size;
   const ink = '#' + mix(INK, WOOD, 0.12).getHexString();
   const top = canvasTexture(2048, (x, s) => {
     grain(x, s, WOOD, 150);
     const u = s / 9.8;
-    const c = cell() * u;
-    const o = s / 2 - ((N - 1) / 2) * c;
+    const gap = cell() * u;
+    const edge = s / 2 - ((lines - 1) / 2) * gap;
     x.strokeStyle = x.fillStyle = ink;
-    for (let i = 0; i < N; i++) {
-      x.lineWidth = i % (N - 1) ? 3.5 : 7;
+    for (let i = 0; i < lines; i++) {
+      x.lineWidth = i % (lines - 1) ? 3.5 : 7;
       x.beginPath();
-      x.moveTo(o + i * c, o);
-      x.lineTo(o + i * c, o + (N - 1) * c);
-      x.moveTo(o, o + i * c);
-      x.lineTo(o + (N - 1) * c, o + i * c);
+      x.moveTo(edge + i * gap, edge);
+      x.lineTo(edge + i * gap, edge + (lines - 1) * gap);
+      x.moveTo(edge, edge + i * gap);
+      x.lineTo(edge + (lines - 1) * gap, edge + i * gap);
       x.stroke();
     }
-    const e = N === 9 ? 2 : 3;
-    const m = (N - 1) / 2;
-    const f = N - 1 - e;
+    const e = lines === 9 ? 2 : 3;
+    const m = (lines - 1) / 2;
+    const f = lines - 1 - e;
     const star =
-      N === 19
+      lines === 19
         ? [e, m, f].flatMap(a => [e, m, f].map(b => [a, b]))
         : [
             [e, e],
@@ -190,7 +190,7 @@ function buildBoard() {
           ];
     for (const [a, b] of star) {
       x.beginPath();
-      x.arc(o + a * c, o + b * c, N === 19 ? 10 : 13, 0, 7);
+      x.arc(edge + a * gap, edge + b * gap, lines === 19 ? 10 : 13, 0, 7);
       x.fill();
     }
   });
@@ -206,10 +206,10 @@ function resized() {
   shadows(true);
 }
 
-const meta = () => ({ size: g.size, two: g.two, level: g.level, me: g.me });
+const meta = () => ({ size: game.size, two: game.two, level: game.level, me: game.me });
 const goodSave = restore;
 const keep = () => {
-  if (!FIXED_SEED) saved.set('state', { ...meta(), list: g.list });
+  if (!FIXED_SEED) saved.set('state', { ...meta(), list: game.list });
 };
 
 function layout() {
@@ -223,39 +223,39 @@ function reset() {
   scenes = [];
   const old = savedGame();
   const fresh_ = begin({ size: SIZES[clamp(opt.size | 0, 0, 2)], two: opt.two, level: opt.level, me: opt.side });
-  g = (!fresh && old) || fresh_;
-  core = coreFor(g.size);
+  game = (!fresh && old) || fresh_;
+  core = coreFor(game.size);
   fresh = false;
   score = 0;
   hint = marks = null;
   estimate = false;
-  at = { x: (g.size + 1) / 2, y: (g.size + 1) / 2 };
+  at = { x: (game.size + 1) / 2, y: (game.size + 1) / 2 };
   lastPointer.copy(pointer);
   buildBoard();
   layout();
   showChoices(old);
-  if (g.passes > 1) count();
+  if (game.passes > 1) count();
 }
 
-const mine = () => g.two || g.turn === g.me || !!g.counting;
-function commit(p) {
-  const before = g.b;
-  const turn = g.turn;
-  if (!advance(g, p)) return false;
+const mine = () => game.two || game.turn === game.me || !!game.counting;
+function commit(point) {
+  const before = game.b;
+  const turn = game.turn;
+  if (!advance(game, point)) return false;
   hint = marks = null;
   estimate = false;
   keep();
   dirty = true;
-  if (!p) {
+  if (!point) {
     sound(300, 0.18, 'triangle', 240, 0.12);
     herald(say('passes', { who: SIDES[turn] }));
-    if (g.passes > 1) step(0.6, null, count);
+    if (game.passes > 1) step(0.6, null, count);
     else step(0.3);
     return true;
   }
-  const lost = core.POINTS.filter(q => before[q] && !g.b[q]);
-  tell(say(lost.length ? 'took' : 'placed', { who: SIDES[turn], at: name(p), n: lost.length }));
-  drop = { p, y: 1 };
+  const lost = core.POINTS.filter(q => before[q] && !game.b[q]);
+  tell(say(lost.length ? 'took' : 'placed', { who: SIDES[turn], at: name(point), n: lost.length }));
+  drop = { p: point, y: 1 };
   for (const q of lost) gone.push({ q, color: before[q], t: 0, wait: true });
   step(
     0.14,
@@ -280,61 +280,61 @@ function commit(p) {
 }
 
 // Two passes end the play. The computer marks the stones it thinks are dead, and the players may change its mind.
-const job = effort => ({ ...jobFor(g), seed: 1 + Math.floor(random() * 1e9), ...effort });
+const job = effort => ({ ...jobFor(game), seed: 1 + Math.floor(random() * 1e9), ...effort });
 function count() {
-  g.counting = { dead: null };
+  game.counting = { dead: null };
   ask({ ...job(ADVICE), passed: false, before: [] }, r => {
-    g.counting.dead = new Set(r.dead);
+    game.counting.dead = new Set(r.dead);
     tallyUp();
   });
 }
 
 function tallyUp() {
-  g.counting.score = countUp(g, [...g.counting.dead]);
-  marks = g.counting.score.own;
+  game.counting.score = countUp(game, [...game.counting.dead]);
+  marks = game.counting.score.own;
   dirty = true;
 }
 
 function settle() {
-  const { black, white, winner, by } = g.counting.score;
+  const { black, white, winner, by } = game.counting.score;
   finish(
-    g.two || winner === g.me ? 1 : -1,
-    g.two ? winsTitle(winner) : say(winner === g.me ? 'victory' : 'defeat'),
+    game.two || winner === game.me ? 1 : -1,
+    game.two ? winsTitle(winner) : say(winner === game.me ? 'victory' : 'defeat'),
     say('result', { a: SIDES[0], x: tenth(black), b: SIDES[1], y: tenth(white), who: SIDES[winner], by: tenth(by) }),
   );
 }
 
-function press(p) {
-  if (g.counting) {
-    if (!g.counting.dead || !g.b[p]) return;
-    const group = core.groupAt(g.b, p);
-    const dead = g.counting.dead;
-    const was = dead.has(p);
+function press(point) {
+  if (game.counting) {
+    if (!game.counting.dead || !game.b[point]) return;
+    const group = core.groupAt(game.b, point);
+    const dead = game.counting.dead;
+    const was = dead.has(point);
     for (const q of group) was ? dead.delete(q) : dead.add(q);
     tallyUp();
     sound(was ? 520 : 330, 0.08, 'triangle', was ? 640 : 260, 0.12);
     return;
   }
-  const t = trial(g, p);
+  const t = trial(game, point);
   if (t.why) {
     herald(say(t.why));
     urge(say(t.why));
     sound(150, 0.09, 'triangle', 110, 0.12);
     return;
   }
-  commit(p);
+  commit(point);
 }
 
 function undo() {
-  const n = undoTo(g);
+  const n = undoTo(game);
   if (n < 0) return void sound(150, 0.09, 'triangle', 110, 0.12);
   hush();
   scenes = [];
-  g = replay(g.list.slice(0, n), meta());
+  game = replay(game.list.slice(0, n), meta());
   hint = marks = null;
   estimate = false;
   layout();
-  if (g.list.length) keep();
+  if (game.list.length) keep();
   else saved.remove_('state');
   sound(400, 0.1, 'triangle', 280, 0.12);
 }
@@ -360,7 +360,7 @@ function askEstimate() {
   ask(job(ADVICE), r => {
     estimate = true;
     marks = r.own.map((v, p) => (v > 0.45 ? 1 : v < -0.45 ? -1 : 0));
-    let lead = -komiFor(g.size);
+    let lead = -komiFor(game.size);
     for (const p of core.POINTS) lead += r.own[p];
     herald(say('ahead', { who: SIDES[lead > 0 ? 0 : 1], n: Math.max(1, Math.round(Math.abs(lead))) }), 2.6);
     dirty = true;
@@ -368,8 +368,8 @@ function askEstimate() {
 }
 
 function pass() {
-  if (g.counting) {
-    if (g.counting.dead) settle();
+  if (game.counting) {
+    if (game.counting.dead) settle();
   } else commit(0);
 }
 
@@ -382,28 +382,28 @@ function update(dt) {
   if (scenes.length || state !== 'playing') return;
   if (!mine()) {
     if (!waiting && !answer)
-      ask(job(EFFORT[g.level]), r => {
-        if (r.resign) finish(1, say('victory'), say('givesUp', { who: SIDES[g.turn], n: g.list.length }));
+      ask(job(EFFORT[game.level]), r => {
+        if (r.resign) finish(1, say('victory'), say('givesUp', { who: SIDES[game.turn], n: game.list.length }));
         else if (!commit(r.move)) commit(0);
       });
     return;
   }
   if (wasPressed('pass')) return pass();
-  if (!g.counting && wasPressed('hint')) return askHint();
-  if (!g.counting && wasPressed('estimate')) return askEstimate();
+  if (!game.counting && wasPressed('hint')) return askHint();
+  if (!game.counting && wasPressed('estimate')) return askEstimate();
   const dx = (wasPressed('right') ? 1 : 0) - (wasPressed('left') ? 1 : 0);
   const dy = (wasPressed('down') ? 1 : 0) - (wasPressed('up') ? 1 : 0);
   if (dx || dy) {
-    at = { x: clamp(at.x + dx, 1, g.size), y: clamp(at.y + dy, 1, g.size) };
+    at = { x: clamp(at.x + dx, 1, game.size), y: clamp(at.y + dy, 1, game.size) };
     sound(300, 0.02, 'triangle', 300, 0.04);
   }
   const click = wasClicked(0);
   if (pointerMoved() || click) {
     const p = pickPlane(0.05);
     if (p) {
-      const x = Math.round(p.x / cell() + (g.size + 1) / 2);
-      const y = Math.round(p.z / cell() + (g.size + 1) / 2);
-      if (x > 0 && y > 0 && x <= g.size && y <= g.size) {
+      const x = Math.round(p.x / cell() + (game.size + 1) / 2);
+      const y = Math.round(p.z / cell() + (game.size + 1) / 2);
+      if (x > 0 && y > 0 && x <= game.size && y <= game.size) {
         at = { x, y };
         if (click) press(here());
       }
@@ -415,28 +415,30 @@ function update(dt) {
 let told = '';
 let counts = false;
 const tenth = n => new Intl.NumberFormat(LANG).format(n);
-const name = p => 'ABCDEFGHJKLMNOPQRST'[(p % core.W) - 1] + (g.size + 1 - Math.floor(p / core.W));
+const name = p => 'ABCDEFGHJKLMNOPQRST'[(p % core.W) - 1] + (game.size + 1 - Math.floor(p / core.W));
 const standing = () =>
   sentences(
     [
       $('turn').textContent,
       $('count').textContent,
-      ...[1, 2].map(s => say('stand', { who: SIDES[s - 1], list: listed(core.POINTS.filter(p => g.b[p] === s).map(name), LANG) || '0' })),
+      ...[1, 2].map(s =>
+        say('stand', { who: SIDES[s - 1], list: listed(core.POINTS.filter(p => game.b[p] === s).map(name), LANG) || '0' }),
+      ),
     ],
     LANG,
   );
 // A group and its free points, with a warning when only one is left.
 const groupSaid = p => {
-  const libs = core.liberties(g.b, p, 999);
-  return [say('group', { n: core.groupAt(g.b, p).length }), say('liberties', { n: libs }), libs === 1 ? say('atari') : ''];
+  const libs = core.liberties(game.b, p, 999);
+  return [say('group', { n: core.groupAt(game.b, p).length }), say('liberties', { n: libs }), libs === 1 ? say('atari') : ''];
 };
 
 function readOut() {
   const at_ = here();
   const label = p => {
-    if (!g.b[p]) return listed([name(p), say('empty')], LANG);
-    const dead = g.counting?.dead?.has(p);
-    return listed([name(p), SIDES[g.b[p] - 1], ...(dead ? [say('dead')] : p === at_ ? groupSaid(p) : [])], LANG);
+    if (!game.b[p]) return listed([name(p), say('empty')], LANG);
+    const dead = game.counting?.dead?.has(p);
+    return listed([name(p), SIDES[game.b[p] - 1], ...(dead ? [say('dead')] : p === at_ ? groupSaid(p) : [])], LANG);
   };
   mirror(say('board'), core.POINTS.map(label), core.POINTS.indexOf(at_), i => {
     if (state !== 'playing' || !mine() || scenes.length) return;
@@ -448,38 +450,38 @@ function readOut() {
 
 const resting = () => state === 'playing' && !dirty && !scenes.length && !gone.length;
 function drawStones() {
-  const n = [0, 0];
-  const c = cell();
-  const dead = g.counting?.dead;
+  const placed = [0, 0];
+  const gap = cell();
+  const dead = game.counting?.dead;
   const place = (side, p, y, s) => {
     const [x, z] = spot(p);
-    T4.compose(V.set(x, y + 0.2 * c * s, z), Q, SC.setScalar(c * s));
-    stones[side].setMatrixAt(n[side]++, T4);
+    matrix.compose(vector.set(x, y + 0.2 * gap * s, z), upright, scale.setScalar(gap * s));
+    stones[side].setMatrixAt(placed[side]++, matrix);
   };
-  for (const p of core.POINTS) if (g.b[p]) place(g.b[p] - 1, p, drop?.p === p ? drop.y : 0, dead?.has(p) ? 0.55 : 1);
+  for (const p of core.POINTS) if (game.b[p]) place(game.b[p] - 1, p, drop?.p === p ? drop.y : 0, dead?.has(p) ? 0.55 : 1);
   for (const s of gone) place(s.color - 1, s.q, s.wait ? 0 : s.t * 1.6, 1 - s.t);
-  g.took.forEach((k, side) => {
+  game.took.forEach((k, side) => {
     for (let i = 0; i < Math.min(k, 28); i++) {
       const [x, z] = bowls[side];
       const a = i * 2.4;
       const r = 0.13 * Math.sqrt(i);
-      T4.compose(V.set(x + Math.cos(a) * r, -0.26 + (28 - i) * 0.005, z + Math.sin(a) * r), Q, SC.setScalar(0.5));
-      stones[1 - side].setMatrixAt(n[1 - side]++, T4);
+      matrix.compose(vector.set(x + Math.cos(a) * r, -0.26 + (28 - i) * 0.005, z + Math.sin(a) * r), upright, scale.setScalar(0.5));
+      stones[1 - side].setMatrixAt(placed[1 - side]++, matrix);
     }
   });
   stones.forEach((s, i) => {
-    s.count = n[i];
+    s.count = placed[i];
     s.instanceMatrix.needsUpdate = true;
   });
   const m = [0, 0];
   if (marks)
     for (const p of core.POINTS) {
       const o = marks[p];
-      if (!o || (g.b[p] && !dead?.has(p) && (g.b[p] === 1) === o > 0)) continue;
+      if (!o || (game.b[p] && !dead?.has(p) && (game.b[p] === 1) === o > 0)) continue;
       const [x, z] = spot(p);
       const side = o > 0 ? 0 : 1;
-      T4.compose(V.set(x, g.b[p] ? 0.45 * c : 0.03, z), Q, SC.set(c, 1, c));
-      lands[side].setMatrixAt(m[side]++, T4);
+      matrix.compose(vector.set(x, game.b[p] ? 0.45 * gap : 0.03, z), upright, scale.set(gap, 1, gap));
+      lands[side].setMatrixAt(m[side]++, matrix);
     }
   lands.forEach((s, i) => {
     s.count = m[i];
@@ -502,64 +504,64 @@ function draw(dt) {
   } else shadows(false);
   const playing = state === 'playing';
   const idle = playing && mine() && !scenes.length;
-  const c = cell();
-  const p = here();
-  const [x, z] = spot(p);
+  const gap = cell();
+  const point = here();
+  const [x, z] = spot(point);
   const pulse = 0.5 + 0.5 * Math.sin(clock * 5);
   music(98, [0, 2, 4, 7, 9], false, playing || state === 'title');
   ghost.forEach((s, side) => {
-    s.visible = idle && !g.counting && side === g.turn && !g.b[p];
-    s.position.set(x, 0.2 * c, z);
-    s.scale.setScalar(c);
+    s.visible = idle && !game.counting && side === game.turn && !game.b[point];
+    s.position.set(x, 0.2 * gap, z);
+    s.scale.setScalar(gap);
   });
   markBox.visible = idle;
-  markBox.position.set(damp(markBox.position.x, x, 32, dt), g.b[p] ? 0.42 * c : 0.02, damp(markBox.position.z, z, 32, dt));
-  markBox.scale.setScalar(c);
-  const l = last(g.list);
-  ringMark.visible = !!l && !scenes.length && !g.counting;
+  markBox.position.set(damp(markBox.position.x, x, 32, dt), game.b[point] ? 0.42 * gap : 0.02, damp(markBox.position.z, z, 32, dt));
+  markBox.scale.setScalar(gap);
+  const l = last(game.list);
+  ringMark.visible = !!l && !scenes.length && !game.counting;
   if (l) {
     const [a, b] = spot(l);
-    ringMark.position.set(a, 0.405 * c, b);
-    ringMark.scale.setScalar(c);
+    ringMark.position.set(a, 0.405 * gap, b);
+    ringMark.scale.setScalar(gap);
   }
   hintMark.visible = !!hint && idle;
   if (hint) {
     const [a, b] = spot(hint);
-    hintMark.position.set(a, 0.43 * c, b);
-    hintMark.scale.setScalar(c * (1 + 0.15 * pulse));
+    hintMark.position.set(a, 0.43 * gap, b);
+    hintMark.scale.setScalar(gap * (1 + 0.15 * pulse));
   }
   document.body.classList.toggle('playing', playing);
   if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show');
-  const ct = g.counting;
-  const whose = ct ? say('counting') : say(g.two ? 'turnOf' : mine() ? 'yourTurn' : 'thinks', { who: SIDES[g.turn] });
+  const counting = game.counting;
+  const whose = counting ? say('counting') : say(game.two ? 'turnOf' : mine() ? 'yourTurn' : 'thinks', { who: SIDES[game.turn] });
   put_('turn', whose);
   if (!playing) heard = '';
   else if (heard !== whose) {
     heard = whose;
     tell(whose);
   }
-  $('turn').dataset.side = ct ? '' : g.turn;
+  $('turn').dataset.side = counting ? '' : game.turn;
   put_(
     'count',
-    ct?.score
-      ? say('points', { a: SIDES[0], x: tenth(ct.score.black), b: SIDES[1], y: tenth(ct.score.white) })
-      : say('taken2', { a: SIDES[0], x: g.took[0], b: SIDES[1], y: g.took[1] }),
+    counting?.score
+      ? say('points', { a: SIDES[0], x: tenth(counting.score.black), b: SIDES[1], y: tenth(counting.score.white) })
+      : say('taken2', { a: SIDES[0], x: game.took[0], b: SIDES[1], y: game.took[1] }),
   );
-  put_('foe', g.two ? say('twoPlayers') : LEVEL_NAMES[g.level]);
+  put_('foe', game.two ? say('twoPlayers') : LEVEL_NAMES[game.level]);
   let tip = '';
-  if (ct) tip = say(ct.dead ? 'tipDead' : 'tipCount');
+  if (counting) tip = say(counting.dead ? 'tipDead' : 'tipCount');
   else if (waiting && mine()) tip = say('tipReads');
-  else if (idle && g.b[p]) tip = listed(groupSaid(p), LANG);
+  else if (idle && game.b[point]) tip = listed(groupSaid(point), LANG);
   put_('tip', tip);
-  if (counts !== !!ct) {
-    counts = !!ct;
-    fill($('pass'), ct ? 'agree' : 'pass');
+  if (counts !== !!counting) {
+    counts = !!counting;
+    fill($('pass'), counting ? 'agree' : 'pass');
   }
-  const now = [g.list.length, g.b.join(''), at.x, at.y, idle, ct?.dead?.size].join();
+  const now = [game.list.length, game.b.join(''), at.x, at.y, idle, counting?.dead?.size].join();
   if (now !== told) {
     told = now;
     readOut();
   }
-  $('hint').disabled = $('estimate').disabled = !!ct || !mine();
-  $('pass').disabled = !idle || (ct && !ct.dead);
+  $('hint').disabled = $('estimate').disabled = !!counting || !mine();
+  $('pass').disabled = !idle || (counting && !counting.dead);
 }

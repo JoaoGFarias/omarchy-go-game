@@ -8,55 +8,55 @@ export function goNet(core, calc, now = Date.now) {
   const NEAR = p => [p - W, p + W, p - 1, p + 1];
 
   // Whether the group at p can be chased down in a ladder. escaping: its own side is to move.
-  function caught(b, p, ko, escaping) {
-    const libs = liberties(b, p, 3);
-    const own = b[p];
-    if (!escaping) return libs < 2 || (libs < 3 && chases(b, p, ko, true).length > 0);
+  function caught(board, point, ko, escaping) {
+    const libs = liberties(board, point, 3);
+    const own = board[point];
+    if (!escaping) return libs < 2 || (libs < 3 && chases(board, point, ko, true).length > 0);
     if (ko) return false; // chased, it has one liberty left
     const ways = new Set();
     // Stryker disable ConditionalExpression,LogicalOperator: moves that don't help it are tried in vain, which only takes longer
-    for (const q of groupAt(b, p))
+    for (const q of groupAt(board, point))
       for (const o of NEAR(q))
-        if (b[o] === 0) ways.add(o);
-        else if (b[o] === 3 - own && liberties(b, o, 2) === 1)
+        if (board[o] === 0) ways.add(o);
+        else if (board[o] === 3 - own && liberties(board, o, 2) === 1)
           ways.add(
-            groupAt(b, o)
+            groupAt(board, o)
               .flatMap(NEAR)
-              .find(e => b[e] === 0),
+              .find(e => board[e] === 0),
           );
     // Stryker restore ConditionalExpression,LogicalOperator
     return [...ways].every(m => {
-      const next = b.slice();
-      const st = {};
-      return put(next, m, own, st) < 0 || caught(next, p, st.ko, false);
+      const next = board.slice();
+      const state = {};
+      return put(next, m, own, state) < 0 || caught(next, point, state.ko, false);
     });
   }
   // The moves that start such a chase on a group with two liberties. Further on in one, a ko lets the group get away.
-  function chases(b, p, ko, further) {
+  function chases(board, point, ko, further) {
     const ways = new Set();
-    for (const q of groupAt(b, p)) for (const o of NEAR(q)) ways.add(o); // a point that is taken can't be played, which put() sees to
+    for (const q of groupAt(board, point)) for (const o of NEAR(q)) ways.add(o); // a point that is taken can't be played, which put() sees to
     return [...ways].filter(m => {
-      const next = b.slice();
-      const st = { ko };
-      return put(next, m, 3 - b[p], st) >= 0 && caught(next, p, further ? st.ko : 0, true);
+      const next = board.slice();
+      const state = { ko };
+      return put(next, m, 3 - board[point], state) >= 0 && caught(next, point, further ? state.ko : 0, true);
     });
   }
   // Every stone that can be chased down, and the moves that do it to `side`'s enemies.
-  function ladders(b, ko, side) {
+  function ladders(board, ko, side) {
     const stones = [];
     const moves = [];
     const done = new Set();
-    for (const p of POINTS) {
-      if (!b[p] || done.has(p)) continue;
-      const group = groupAt(b, p);
-      const libs = liberties(b, p, 3);
+    for (const point of POINTS) {
+      if (!board[point] || done.has(point)) continue;
+      const group = groupAt(board, point);
+      const libs = liberties(board, point, 3);
       // Stryker disable CallExpression: looking at a group once for each of its stones only takes longer
       for (const q of group) done.add(q);
       // Stryker restore CallExpression
-      const ways = libs === 2 ? chases(b, p, ko) : [];
-      if (ways.length || (libs === 1 && caught(b, p, 0, true))) {
+      const ways = libs === 2 ? chases(board, point, ko) : [];
+      if (ways.length || (libs === 1 && caught(board, point, 0, true))) {
         stones.push(...group);
-        if (b[p] !== side) moves.push(...ways);
+        if (board[point] !== side) moves.push(...ways);
       }
     }
     return { stones, moves };
