@@ -489,26 +489,19 @@ function drawStones() {
   });
 }
 
-let heard = ''; // whose turn was last read out
-function draw(dt) {
-  drawTable(dt);
+let heard = '';
+function fadeGone(dt) {
   if (state !== 'paused' && gone.length) {
     for (const s of gone) if (!s.wait) s.t = Math.min(1, s.t + dt * 3.2);
     gone = gone.filter(s => s.t < 1);
     dirty = true;
   }
-  if (dirty) {
-    drawStones();
-    dirty = false;
-    shadows(true);
-  } else shadows(false);
-  const playing = state === 'playing';
-  const idle = playing && mine() && !scenes.length;
-  const gap = cell();
-  const point = here();
+}
+
+// The stone in hand, the crossing it is over, the last move and the hint.
+function drawMarks(dt, point, playing, idle, gap) {
   const [x, z] = spot(point);
   const pulse = 0.5 + 0.5 * Math.sin(clock * 5);
-  music(98, [0, 2, 4, 7, 9], false, playing || state === 'title');
   ghost.forEach((s, side) => {
     s.visible = idle && !game.counting && side === game.turn && !game.b[point];
     s.position.set(x, 0.2 * gap, z);
@@ -530,9 +523,9 @@ function draw(dt) {
     hintMark.position.set(a, 0.43 * gap, b);
     hintMark.scale.setScalar(gap * (1 + 0.15 * pulse));
   }
-  document.body.classList.toggle('playing', playing);
-  if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show');
-  const counting = game.counting;
+}
+
+function showTurn(counting, playing) {
   const whose = counting ? say('counting') : say(game.two ? 'turnOf' : mine() ? 'yourTurn' : 'thinks', { who: SIDES[game.turn] });
   put_('turn', whose);
   if (!playing) heard = '';
@@ -541,6 +534,35 @@ function draw(dt) {
     tell(whose);
   }
   $('turn').dataset.side = counting ? '' : game.turn;
+}
+
+function showTip(counting, idle, point) {
+  let tip = '';
+  if (counting) tip = say(counting.dead ? 'tipDead' : 'tipCount');
+  else if (waiting && mine()) tip = say('tipReads');
+  else if (idle && game.b[point]) tip = listed(groupSaid(point), LANG);
+  put_('tip', tip);
+}
+
+// whose turn was last read out
+function draw(dt) {
+  drawTable(dt);
+  fadeGone(dt);
+  if (dirty) {
+    drawStones();
+    dirty = false;
+    shadows(true);
+  } else shadows(false);
+  const playing = state === 'playing';
+  const idle = playing && mine() && !scenes.length;
+  const gap = cell();
+  const point = here();
+  music(98, [0, 2, 4, 7, 9], false, playing || state === 'title');
+  drawMarks(dt, point, playing, idle, gap);
+  document.body.classList.toggle('playing', playing);
+  if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show');
+  const counting = game.counting;
+  showTurn(counting, playing);
   put_(
     'count',
     counting?.score
@@ -548,11 +570,7 @@ function draw(dt) {
       : say('taken2', { a: SIDES[0], x: game.took[0], b: SIDES[1], y: game.took[1] }),
   );
   put_('foe', game.two ? say('twoPlayers') : LEVEL_NAMES[game.level]);
-  let tip = '';
-  if (counting) tip = say(counting.dead ? 'tipDead' : 'tipCount');
-  else if (waiting && mine()) tip = say('tipReads');
-  else if (idle && game.b[point]) tip = listed(groupSaid(point), LANG);
-  put_('tip', tip);
+  showTip(counting, idle, point);
   if (counts !== !!counting) {
     counts = !!counting;
     fill($('pass'), counting ? 'agree' : 'pass');
