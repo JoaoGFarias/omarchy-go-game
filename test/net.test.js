@@ -1,6 +1,5 @@
 // The network player: what it is shown, whether it answers as KataGo itself does, and how it searches.
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { goCore } from '../src/rules.js';

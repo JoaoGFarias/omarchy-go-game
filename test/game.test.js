@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { test, assert } from '../testlib/soft.js';
 import { SIZES, advance, begin, coreFor, jobFor, komiFor, replay, restore, countUp, trial, undoTo } from '../src/rules.js';
 import { at, board } from '../testlib/helpers.js';
 
