@@ -30,6 +30,12 @@ window.T = {
   replay,
   show,
   calm,
+  get held() {
+    return marks ? marks.filter(Boolean).length : 0;
+  },
+  get sinceEnd() {
+    return sinceEnd();
+  },
   name: NAME,
   words: WORDS[LANG],
   end: resign,

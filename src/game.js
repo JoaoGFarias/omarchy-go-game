@@ -55,6 +55,7 @@ let gone = [];
 let marks = null;
 let hint = null;
 let estimate = false;
+let lifted = false; // the count is settled: the dead stones have left the board
 let dirty = true;
 let bowls = [];
 const matrix = new THREE.Matrix4();
@@ -228,7 +229,7 @@ function reset() {
   fresh = false;
   score = 0;
   hint = marks = null;
-  estimate = false;
+  estimate = lifted = false;
   at = { x: (game.size + 1) / 2, y: (game.size + 1) / 2 };
   lastPointer.copy(pointer);
   buildBoard();
@@ -295,8 +296,20 @@ function tallyUp() {
   dirty = true;
 }
 
+// The board is seen before the words cover it, with who holds what: as counted, or, when somebody gives up, as it was going.
+const lastMoment = () => (game.counting ? 2.2 : game.list.length ? 3.2 : 0);
+const holds = own => own.map(v => (v > 0.45 ? 1 : v < -0.45 ? -1 : 0));
+function showHeld(own) {
+  marks = holds(own);
+  dirty = true;
+  noise(0.05, 0.2, 2600);
+}
+
 function settle() {
   const { black, white, winner, by } = game.counting.score;
+  lifted = true;
+  dirty = true;
+  if (!calm()) for (const q of game.counting.dead) gone.push({ q, color: game.b[q], t: 0 });
   finish(
     game.two || winner === game.me ? 1 : -1,
     game.two ? winsTitle(winner) : say(winner === game.me ? 'victory' : 'defeat'),
@@ -359,7 +372,7 @@ function askEstimate() {
   if (waiting || answer) return;
   ask(job(ADVICE), r => {
     estimate = true;
-    marks = r.own.map((v, p) => (v > 0.45 ? 1 : v < -0.45 ? -1 : 0));
+    marks = holds(r.own);
     let lead = -komiFor(game.size);
     for (const p of core.POINTS) lead += r.own[p];
     herald(say('ahead', { who: SIDES[lead > 0 ? 0 : 1], n: Math.max(1, Math.round(Math.abs(lead))) }), 2.6);
@@ -383,8 +396,10 @@ function update(dt) {
   if (!mine()) {
     if (!waiting && !answer)
       ask(job(EFFORT[game.level]), r => {
-        if (r.resign) finish(1, say('victory'), say('givesUp', { who: SIDES[game.turn], n: game.list.length }));
-        else if (!commit(r.move)) commit(0);
+        if (r.resign) {
+          finish(1, say('victory'), say('givesUp', { who: SIDES[game.turn], n: game.list.length }));
+          showHeld(r.own);
+        } else if (!commit(r.move)) commit(0);
       });
     return;
   }
@@ -458,7 +473,8 @@ function drawStones() {
     matrix.compose(vector.set(x, y + 0.2 * gap * s, z), upright, scale.setScalar(gap * s));
     stones[side].setMatrixAt(placed[side]++, matrix);
   };
-  for (const p of core.POINTS) if (game.b[p]) place(game.b[p] - 1, p, drop?.p === p ? drop.y : 0, dead?.has(p) ? 0.55 : 1);
+  for (const p of core.POINTS)
+    if (game.b[p] && !(lifted && dead?.has(p))) place(game.b[p] - 1, p, drop?.p === p ? drop.y : 0, dead?.has(p) ? 0.55 : 1);
   for (const s of gone) place(s.color - 1, s.q, s.wait ? 0 : s.t * 1.6, 1 - s.t);
   game.took.forEach((k, side) => {
     for (let i = 0; i < Math.min(k, 28); i++) {
@@ -480,7 +496,7 @@ function drawStones() {
       if (!o || (game.b[p] && !dead?.has(p) && (game.b[p] === 1) === o > 0)) continue;
       const [x, z] = spot(p);
       const side = o > 0 ? 0 : 1;
-      matrix.compose(vector.set(x, game.b[p] ? 0.45 * gap : 0.03, z), upright, scale.set(gap, 1, gap));
+      matrix.compose(vector.set(x, game.b[p] && !lifted ? 0.45 * gap : 0.03, z), upright, scale.set(gap, 1, gap));
       lands[side].setMatrixAt(m[side]++, matrix);
     }
   lands.forEach((s, i) => {
@@ -526,6 +542,7 @@ function drawMarks(dt, point, playing, idle, gap) {
 }
 
 function showTurn(counting, playing) {
+  $('turn').hidden = state === 'ending';
   const whose = counting ? say('counting') : say(game.two ? 'turnOf' : mine() ? 'yourTurn' : 'thinks', { who: SIDES[game.turn] });
   put_('turn', whose);
   if (!playing) heard = '';
@@ -538,7 +555,8 @@ function showTurn(counting, playing) {
 
 function showTip(counting, idle, point) {
   let tip = '';
-  if (counting) tip = say(counting.dead ? 'tipDead' : 'tipCount');
+  if (state === 'ending') tip = '';
+  else if (counting) tip = say(counting.dead ? 'tipDead' : 'tipCount');
   else if (waiting && mine()) tip = say('tipReads');
   else if (idle && game.b[point]) tip = listed(groupSaid(point), LANG);
   put_('tip', tip);
@@ -546,6 +564,7 @@ function showTip(counting, idle, point) {
 
 // whose turn was last read out
 function draw(dt) {
+  if (state !== 'playing' && state !== 'paused') hear(); // who holds what, after somebody gave up
   drawTable(dt);
   fadeGone(dt);
   if (dirty) {
@@ -559,7 +578,7 @@ function draw(dt) {
   const point = here();
   music(98, [0, 2, 4, 7, 9], false, playing || state === 'title');
   drawMarks(dt, point, playing, idle, gap);
-  document.body.classList.toggle('playing', playing);
+  document.body.classList.toggle('playing', playing || state === 'ending');
   if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show');
   const counting = game.counting;
   showTurn(counting, playing);
@@ -580,6 +599,6 @@ function draw(dt) {
     told = now;
     readOut();
   }
-  $('hint').disabled = $('estimate').disabled = !!counting || !mine();
+  $('hint').disabled = $('estimate').disabled = !!counting || !mine() || state === 'ending';
   $('pass').disabled = !idle || (counting && !counting.dead);
 }

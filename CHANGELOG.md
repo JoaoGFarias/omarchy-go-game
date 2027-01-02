@@ -4,6 +4,8 @@ Numbers are MAJOR.MINOR.PATCH. MAJOR: something saved or shared from before no l
 
 ## Next
 
+- The end of a game is seen before the words cover it: the board shows who holds what, also when somebody resigns. Space or a click goes on sooner.
+
 ## 1.0.0 (2027-01-02)
 
 - The first numbered version.

@@ -339,7 +339,10 @@ function resign() {
   hush();
   scenes = [];
   layout();
+  hint = marks = null;
+  game.counting = null;
   const loser = game.two ? game.turn : game.me;
   const name = SIDES[loser];
   finish(game.two ? 1 : -1, game.two ? winsTitle(1 - loser) : say('resigned'), say('gaveUp', { who: name }));
+  if (game.list.length) ask(job({ visits: 8, ms: 400 }), r => showHeld(r.own));
 }
