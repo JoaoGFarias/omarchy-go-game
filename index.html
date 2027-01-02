@@ -3992,8 +3992,20 @@ function reset() {
 const mine = () => game.two || game.turn === game.me || !!game.counting;
 
 // ---- Sound: slate and shell on wood -------------------------------------------------------------
-const SOUND_KINDS = { effects: 5, music: 5 };
+const SOUND_KINDS = { effects: 5, surroundings: 5, music: 5 };
 const SOUND_SAMPLES = { effects: () => knockOn('stone', { volume: 0.36 }) };
+// A garden behind a paper wall.
+const GARDEN = [
+  { kind: 'hiss', low: 420, high: 90, volume: 0.0045, sway: [2, 0.8] }, // a little wind
+  { kind: 'hiss', low: 2800, high: 1100, volume: 0.0008, sway: [5, 0.95] }, // leaves, when it rises
+  { kind: 'drops', times: 5, tone: [700, 1300], decay: 45, volume: 0.016 }, // water into a basin, now and then
+];
+// On 19 lines the harp rests after every other beat: long games tire of it.
+function goMusic(on) {
+  const was = score_.next;
+  music(98, [0, 2, 4, 7, 9], false, on);
+  if (game.size === 19 && score_.next > was && score_.beat % 2 === 0) score_.next += 0.4;
+}
 // A bowl and its lid: Black's on the right, White's on the left.
 const bowlSide = side => (side ? -0.6 : 0.6);
 
@@ -4378,7 +4390,8 @@ function draw(dt) {
   const idle = playing && mine() && !scenes.length;
   const gap = cell();
   const point = here();
-  music(98, [0, 2, 4, 7, 9], false, playing || state === 'title');
+  goMusic(playing || state === 'title');
+  ambience('garden', GARDEN, playing || state === 'title'); // first heard, and made, on the title
   drawMarks(dt, point, playing, idle, gap);
   document.body.classList.toggle('playing', playing || state === 'ending');
   if (heraldTimer > 0 && (heraldTimer -= dt) <= 0) $('herald').classList.remove('show');

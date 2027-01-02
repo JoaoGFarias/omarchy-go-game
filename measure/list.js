@@ -13,6 +13,10 @@ const onNineteen = play => () => {
   game = { size: 19 };
   play();
 };
+const onNineteen_ = (size, play) => () => {
+  game = { size };
+  play();
+};
 const point = (x, y) => y * 21 + x;
 const SOUND_LIST = [
   { name: 'Black stone', says: 'Slate, in the middle', play: onNineteen(() => clack(point(10, 10), 0)) },
@@ -43,5 +47,15 @@ const SOUND_LIST = [
     },
   },
   { name: 'Before: lost', says: 'Version 1.1.0', play: before([], [[330, 0.5, 'triangle', 220, 0.14]]) },
-  { name: 'Music', says: '9 and 13 lines', each: () => music(98, [0, 2, 4, 7, 9], false, true), seconds: 14 },
+  { name: 'Garden', says: 'Surroundings, all the time', each: () => ambience('garden', GARDEN, 1), seconds: 12 },
+  { name: 'Music', says: '9 and 13 lines', each: onNineteen_(9, () => goMusic(true)), seconds: 20 },
+  { name: 'Music on 19 lines', says: 'Thinner', each: onNineteen_(19, () => goMusic(true)), seconds: 20 },
+  {
+    name: 'Music and garden together',
+    each: onNineteen_(9, () => {
+      ambience('garden', GARDEN, 1);
+      goMusic(true);
+    }),
+    seconds: 14,
+  },
 ];

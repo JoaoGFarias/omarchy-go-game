@@ -26,9 +26,10 @@
 | --- | --- |
 | `kit.js` | What can be tested without a page: picking the language, joining sentences, colour contrast, the log book, lowering sharpness on a slow computer, lines for a screen reader, the gamepad |
 | `binds.js` | Changing keys and gamepad buttons |
+| `mixer.js` | Volumes, the sound of places and of things that are knocked on. Works without a page |
 | `base.js` | The 3D renderer and camera, theme colours, saves, language, keys, gamepad, pointer and sound |
 | `aid.js` | Options, the controls screen, screen readers, and what happens when something breaks |
-| `effects.js` | Glow, music and slow motion |
+| `effects.js` | Glow, music, surroundings, knocks and slow motion |
 | `loop.js` | Screens, rounds and the loop: keys, then the game's steps, then the picture |
 | `log.js`, `words.js` | The log, and the texts every game shares |
 
@@ -40,11 +41,37 @@
 
 It is a small KataGo network in the public domain (see `LICENSE-network`). `scripts/pack-net.mjs` packs it into `net.bin` and `scripts/build-net.sh` builds `net.wasm` (needs Rust). `test/katago.json` holds KataGo's own judgement of some positions, which ours has to match.
 
+## Sound
+
+Everything is made by code while it plays. Nothing that matters is told by sound alone.
+
+**The way of a sound.** Each kind (`effects`, `surroundings`, `voices`, `music`) has an input with its own volume. They meet in a compressor, which keeps many sounds at once together. Then comes a curve that leaves everything below 0.8 as it is and bends what is louder, so that nothing passes 1 and crackles. Last comes the volume of everything. At full volume a sound is the same as before there were volumes; `test-browser/7-sound.js` compares the two sample by sample.
+
+**Volumes** are steps from 0 (off) to 5. The gain is (step / 5)², since ears hear that as even. They are saved as `volumes`. `muted` is as it always was.
+
+What a game writes:
+
+| Name | What it does |
+| --- | --- |
+| `SOUND_KINDS` | The kinds this game has, and the step each starts at: `{ effects: 5, surroundings: 5, music: 5 }`. Only these show in the options. Left out, it is effects and music |
+| `SOUND_SAMPLES` | What is played when a volume is changed, by kind. Left out, a sample of the frame's own |
+| `sound(…, kind)`, `noise(…, kind)` | As before; the last argument is the kind, effects if left out |
+| `speakers(kind, context)` | The node where a game's own audio nodes connect. A second audio context gets volumes and the curve, but no compressor |
+| `ambience(name, layers, on)` | The sound of a place. Call it from `draw()`. It goes over when the name changes, and fades with pause, round end, `M` and a hidden window |
+| `knockOn(body, { volume, pitch, pan, wait, kind })` | A knock on one of `BODIES` in `mixer.js`, or on a thing described the same way |
+| `setMuted(on)`, `setVolume(kind, step)` | For a game with controls of its own |
+
+Here `SOUND_KINDS`, the garden (`GARDEN`) and the sounds of the stones stand in `src/game.js` under "Sound". On 19 lines `goMusic` lets the shared music rest after every other beat.
+
+A stone that puts your group in atari makes no sound of its own, on purpose: it would be a hint.
+
+**To judge them:** `npm run build && node measure/page.mjs` makes `sounds.html`, a page with a play button for every sound, its picture and its numbers. `npm run sounds` also prints the numbers, and fails if a sound clips or is silent. The sounds are listed in `measure/list.js`. For another game, copy `measure/` and write its own list. The numbers can't say whether a sound is good: that takes ears.
+
 ## State and saves
 
 A game is its size and list of moves. Restoring plays the list again and refuses a move that is not legal.
 
-Saves are in the browser's storage under `omarchy-game:go:`. `state` is the game, removed when it ends. `options` holds the title choices and `tally` the results. The shared frame keeps language, comfort, sound, keys and a log.
+Saves are in the browser's storage under `omarchy-game:go:`. `state` is the game, removed when it ends. `options` holds the title choices and `tally` the results. The shared frame keeps language, comfort, sound, volumes, keys and a log.
 
 ## Adding a level
 
