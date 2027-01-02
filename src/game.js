@@ -249,11 +249,22 @@ const GARDEN = [
   { kind: 'hiss', low: 2800, high: 1100, volume: 0.0008, sway: [5, 0.95] }, // leaves, when it rises
   { kind: 'drops', times: 5, tone: [700, 1300], decay: 45, volume: 0.016 }, // water into a basin, now and then
 ];
-// On 19 lines the harp rests after every other beat: long games tire of it.
+// On 19 lines the harp rests after every other beat: long games tire of it. The shared drone then ends before the next one
+// begins, so a longer one of the same notes lies under it: [low, high] in semitones, for each of the four phrases.
+const DRONES = [
+  [0, 9],
+  [0, 9],
+  [7, 16],
+  [9, 19],
+];
 function goMusic(on) {
   const was = score_.next;
+  const beat = score_.beat;
   music(98, [0, 2, 4, 7, 9], false, on);
-  if (game.size === 19 && score_.next > was && score_.beat % 2 === 0) score_.next += 0.4;
+  if (game.size !== 19 || !(score_.next > was)) return;
+  if (beat % 16 === 0 && score_.beat > beat)
+    DRONES[(beat >> 4) % 4].forEach((k, i) => pluck(score_.next - 0.4, 49 * 2 ** (k / 12), 11, i ? 0.02 : 0.045, 'sine'));
+  if (score_.beat % 2 === 0) score_.next += 0.4;
 }
 // A bowl and its lid: Black's on the right, White's on the left.
 const bowlSide = side => (side ? -0.6 : 0.6);
