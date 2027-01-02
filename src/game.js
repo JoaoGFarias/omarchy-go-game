@@ -239,6 +239,46 @@ function reset() {
 }
 
 const mine = () => game.two || game.turn === game.me || !!game.counting;
+
+// ---- Sound: slate and shell on wood -------------------------------------------------------------
+const SOUND_KINDS = { effects: 5, music: 5 };
+const SOUND_SAMPLES = { effects: () => knockOn('stone', { volume: 0.36 }) };
+// A bowl and its lid: Black's on the right, White's on the left.
+const bowlSide = side => (side ? -0.6 : 0.6);
+
+// A stone is laid: slate a little lower than shell, both lower near the middle of the board, and from their side of it.
+function clack(point, color) {
+  const [x, z] = spot(point);
+  const out = clamp(Math.hypot(x, z) / (((game.size - 1) / 2) * cell()), 0, 1);
+  knockOn('stone', { volume: 0.36, pitch: (color ? 1 : 0.88) * (0.9 + 0.12 * out), pan: x / 8 });
+}
+
+// Captured stones drop into the lid of whoever took them, one by one and never twice alike.
+function intoLid(count, side) {
+  let wait = 0.08;
+  for (let i = 0; i < Math.min(count, 7); i++) {
+    knockOn('stone', { volume: 0.15 + Math.random() * 0.12, pitch: 1.05 + Math.random() * 0.3, pan: bowlSide(side), wait });
+    wait += 0.04 + Math.random() * 0.05;
+  }
+}
+
+// Whoever passes lays a stone on the rim of the bowl.
+function onRim(side) {
+  knockOn('wood', { volume: 0.23, pitch: 1.3, pan: bowlSide(side) });
+  knockOn('stone', { volume: 0.13, pitch: 0.8, pan: bowlSide(side) });
+}
+
+// The count: a stone set down for every ten points, Black's and then White's. The score says the same in figures.
+function inTens({ black, white }) {
+  const tens = [black, white].map(n => Math.max(1, Math.round(n / 10)));
+  const gap = Math.min(0.11, 1.8 / (tens[0] + tens[1]));
+  let wait = 0;
+  tens.forEach((count, side) => {
+    for (let i = 0; i < count; i++, wait += gap)
+      knockOn('stone', { volume: 0.13, pitch: side ? 1 : 0.88, pan: bowlSide(side), wait });
+    wait += 0.25;
+  });
+}
 function commit(point) {
   const before = game.b;
   const turn = game.turn;
@@ -248,7 +288,7 @@ function commit(point) {
   keep();
   dirty = true;
   if (!point) {
-    sound(300, 0.18, 'triangle', 240, 0.12);
+    onRim(turn);
     herald(say('passes', { who: SIDES[turn] }));
     if (game.passes > 1) step(0.6, null, count);
     else step(0.3);
@@ -267,12 +307,11 @@ function commit(point) {
     () => {
       drop = null;
       dirty = true;
-      noise(0.045, 0.45, 2600);
-      sound(900, 0.035, 'triangle', 500, 0.16);
+      clack(point, turn);
       for (const s of gone) s.wait = false;
       if (lost.length) {
         shake = Math.min(0.3, 0.08 + lost.length * 0.03);
-        lost.slice(0, 7).forEach((_, i) => setTimeout(() => sound(420 + i * 70, 0.09, 'triangle', 420 + i * 70, 0.1), 50 + i * 45));
+        intoLid(lost.length, turn);
       }
     },
   );
@@ -287,6 +326,7 @@ function count() {
   ask({ ...job(ADVICE), passed: false, before: [] }, r => {
     game.counting.dead = new Set(r.dead);
     tallyUp();
+    inTens(game.counting.score);
   });
 }
 
