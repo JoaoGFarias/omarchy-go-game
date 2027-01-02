@@ -40,16 +40,16 @@ async () => {
       key(' ', 'Space');
     }
     out[`${name}: page`] = (await until(page)) && !shut();
-    out[`${name}: time`] = skips === T.sinceEnd < 2.5;
+    out[`${name}: time`] = skips === T.sinceEnd < T.heldSince + 2.5;
   }
   await start(); // a slow computer: the moment waits for the marks, and then lasts as long as ever
   T.end();
   await until(() => T.answered);
   T.late(3000);
+  const since = Date.now();
   await until(() => T.held > 60 || page());
-  const since = T.sinceEnd;
-  out.slowShown = T.state === 'ending' && since > 2.5;
-  out.slowPage = (await until(page)) && T.sinceEnd > since + 2.3;
+  out.slowShown = T.state === 'ending' && Date.now() - since > 2900;
+  out.slowPage = (await until(page)) && T.sinceEnd >= T.heldSince + 2.5;
   T.opt.two = 0; // White, the computer, has passed at every turn, and resigns
   T.opt.level = 1;
   key('n', 'KeyN');
@@ -65,9 +65,10 @@ async () => {
     T.commit(0);
     T.tick(200);
   }
-  await until(() => {
+  // The button can be pressed from the first picture after the count, not before.
+  out.canAgree = await until(() => {
     T.tick(5);
-    return T.g.counting?.score;
+    return T.g.counting?.score && !document.getElementById('pass').disabled;
   });
   document.getElementById('pass').click();
   out.counted = (await until(() => T.state === 'ending')) && shut() && T.held > 60;

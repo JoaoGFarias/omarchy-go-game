@@ -40,6 +40,9 @@ window.T = {
   late(ms) {
     answer.at += ms;
   },
+  get heldSince() {
+    return heldSince;
+  },
   get sinceEnd() {
     return sinceEnd();
   },
