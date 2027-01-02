@@ -33,6 +33,13 @@ window.T = {
   get held() {
     return marks ? marks.filter(Boolean).length : 0;
   },
+  get answered() {
+    return !!answer;
+  },
+  // As if the computer had needed so much longer for its answer.
+  late(ms) {
+    answer.at += ms;
+  },
   get sinceEnd() {
     return sinceEnd();
   },

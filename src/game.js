@@ -297,10 +297,20 @@ function tallyUp() {
 }
 
 // The board is seen before the words cover it, with who holds what: as counted, or, when somebody gives up, as it was going.
-const lastMoment = () => (game.counting ? 2.2 : game.list.length ? 3.2 : 0);
+// After giving up, the look at the board begins once it is known who holds what, however slow the computer: READING at most.
+const READING = 8;
+let pageAfter = 'over';
+let heldSince = null;
+const lastMoment = won => {
+  pageAfter = won ? 'won' : 'over';
+  heldSince = null;
+  return game.counting ? 2.2 : game.list.length ? READING : 0;
+};
+
 const holds = own => own.map(v => (v > 0.45 ? 1 : v < -0.45 ? -1 : 0));
 function showHeld(own) {
   marks = holds(own);
+  heldSince = sinceEnd();
   dirty = true;
   noise(0.05, 0.2, 2600);
 }
@@ -565,6 +575,7 @@ function showTip(counting, idle, point) {
 // whose turn was last read out
 function draw(dt) {
   if (state !== 'playing' && state !== 'paused') hear(); // who holds what, after somebody gave up
+  if (state === 'ending' && heldSince !== null && sinceEnd() > heldSince + 2.5) show(pageAfter);
   drawTable(dt);
   fadeGone(dt);
   if (dirty) {
@@ -599,6 +610,7 @@ function draw(dt) {
     told = now;
     readOut();
   }
+  $('undo').disabled = state === 'ending';
   $('hint').disabled = $('estimate').disabled = !!counting || !mine() || state === 'ending';
   $('pass').disabled = !idle || (counting && !counting.dead);
 }

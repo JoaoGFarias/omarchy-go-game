@@ -40,8 +40,26 @@ async () => {
       key(' ', 'Space');
     }
     out[`${name}: page`] = (await until(page)) && !shut();
-    out[`${name}: time`] = skips === T.sinceEnd < 3.1;
+    out[`${name}: time`] = skips === T.sinceEnd < 2.5;
   }
+  await start(); // a slow computer: the moment waits for the marks, and then lasts as long as ever
+  T.end();
+  await until(() => T.answered);
+  T.late(3000);
+  await until(() => T.held > 60 || page());
+  const since = T.sinceEnd;
+  out.slowShown = T.state === 'ending' && since > 2.5;
+  out.slowPage = (await until(page)) && T.sinceEnd > since + 2.3;
+  T.opt.two = 0; // White, the computer, has passed at every turn, and resigns
+  T.opt.level = 1;
+  key('n', 'KeyN');
+  await until(() => T.state === 'playing' && !T.g.list.length);
+  const black = [2, 4, 6, 8].flatMap(y => [2, 4, 6, 8].map(x => at(x, y))).concat([3, 5, 7].flatMap(y => [1, 3, 5, 7].map(x => at(x, y))));
+  const moves = black.flatMap((p, i) => (i ? [0, p] : [p]));
+  T.set(T.replay(moves, { size: 9, two: 0, level: 1, me: 0 }));
+  out.computerResigns = (await until(() => T.state === 'ending')) && shut() && (await until(() => T.held > 60)) && T.state === 'ending';
+  out.computerResignsPage = (await until(() => T.state === 'won')) && !shut();
+  T.opt.two = 1;
   await start();
   for (let i = 0; i < 2; i++) {
     T.commit(0);
